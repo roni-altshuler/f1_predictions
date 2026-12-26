@@ -1,60 +1,10 @@
 {
   "version": 1,
   "routes": {
-    "2026/belgium": "spa-gp-2026-v1",
     "2026/italy": "monza-gp-2026-v1",
     "2026/austria": "spielberg-gp-2026-v1"
   },
   "layouts": [
-    {
-      "season": 2026,
-      "event": "belgium",
-      "layout": "spa-gp-2026-v1",
-      "name": "Spa-Francorchamps",
-      "gpDate": "2026-07-19",
-      "metres": 7004,
-      "turns": 19,
-      "direction": "clockwise",
-      "sectors": null,
-      "facts": {
-        "visa": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_competition_visa.pdf#page=4",
-        "turns": "https://press.pirelli.com/pirelli-gets-ready-for-the-ultimate-drivers-track/"
-      },
-      "osm": {
-        "licence": "ODbL-1.0",
-        "relation": 284560,
-        "version": 23,
-        "start": 258602622,
-        "landmarks": [
-          126835639,
-          24449918,
-          176133745
-        ],
-        "exclude": {
-          "323851541": "Pit Lane"
-        },
-        "asOf": "2026-07-19T00:00:00Z",
-        "query": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A15%5D%5Bdate%3A%222026-07-19T00%3A00%3A00Z%22%5D%3Brel%28284560%29%3B%28._%3B%3E%3B%29%3Bout+meta%3B",
-        "retrieved": "2026-12-26T04:46:39.997699+00:00",
-        "rawSha256": "593177e35732f341a087a50dd4153aa0d26646b3fb3f98d599df42329d9297b0",
-        "sha256": "202c9b1dbf5b7c1612f813e53238276e4ff0148836d2346ce49290999473aaa8"
-      },
-      "dem": {
-        "licence": "COP-DEM-GLO-30-F",
-        "datum": "EGM2008",
-        "source": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E005_00_DEM/Copernicus_DSM_COG_10_N50_00_E005_00_DEM.tif",
-        "etag": "64810b394847bc9a2796e23ab8f69d22",
-        "retrieved": "2026-12-26T04:46:20.500784+00:00",
-        "pixelWindowXYWH": [
-          2302,
-          1993,
-          46,
-          69
-        ],
-        "roundingM": 0.1,
-        "sha256": "f37c6362e3ffd00617459869f73c8cc2d8436c835838dddc0a0ff51a0f300c71"
-      }
-    },
     {
       "season": 2026,
       "event": "italy",

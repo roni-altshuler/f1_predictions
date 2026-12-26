@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
   manifest,
@@ -17,18 +17,6 @@ import { measure, decode, locate } from "../src/geometry.ts";
 
 // Independently walked checksums, WGS84 distances and native DSM profiles.
 const expected = {
-  belgium: [
-    7004,
-    19,
-    330,
-    7003.97,
-    3647,
-    4666,
-    139,
-    132,
-    149,
-    "fe1b104e6cfbd04bd4f5881ba0e6d4fe42fe942975c224c21d1ff08ab71948a2",
-  ],
   italy: [
     5793,
     11,
@@ -56,7 +44,7 @@ const expected = {
 };
 const read = (folder, e) =>
   JSON.parse(readFileSync("circuits/" + folder + "/" + e.layout + ".json"));
-const [spa, monza] = manifest.layouts;
+const [monza, spielberg] = manifest.layouts;
 for (const [
   id,
   [length, turns, count, distance, low, high, gain, min, max, hash],
@@ -98,10 +86,43 @@ for (const [
     assert.equal(c.marks.length, 3);
   });
 }
+test("Belgium retains its route without a map, profile or downloadable data during the rights review", () => {
+  assert.deepEqual(Object.keys(manifest.routes).sort(), [
+    "2026/austria",
+    "2026/italy",
+  ]);
+  assert.deepEqual(
+    generate()
+      .map((c) => c.event)
+      .sort(),
+    ["austria", "italy"],
+  );
+  for (const folder of ["osm", "dem"]) {
+    assert.deepEqual(
+      readdirSync("circuits/" + folder)
+        .filter((f) => f.endsWith(".json"))
+        .sort(),
+      manifest.layouts.map((c) => c.layout + ".json").sort(),
+    );
+  }
+  assert.equal(findCircuit(2026, "belgium"), undefined);
+  const html = circuit(2026, "belgium");
+  assert.match(html, /temporarily unavailable pending rights clarification/);
+  assert.doesNotMatch(
+    html,
+    /course-map|geometry-download|lap-distance|<svg|<button/,
+  );
+  for (const file of ["dist/index.html", "dist/404.html"]) {
+    const page = readFileSync(file, "utf8");
+    assert.match(page, /noindex,nofollow/);
+    assert.match(page, /Live timing off/);
+    assert.doesNotMatch(page, /spa-gp-|francorchamps/i);
+  }
+});
 test("offline inputs reproduce the reviewed cache and preserve licensing", () => {
   cache();
   assert.deepEqual(generate(), generate());
-  const data = circuit(2026, "belgium");
+  const data = circuit(2026, "italy");
   assert.match(data, /Official sector boundaries unavailable/);
   for (const text of [
     "© OpenStreetMap contributors",
@@ -113,23 +134,23 @@ test("offline inputs reproduce the reviewed cache and preserve licensing", () =>
 });
 test("seasons, event and layout identifiers fail closed", () => {
   for (const args of [
-    [2025, "belgium"],
+    [2025, "italy"],
     [2026, "france"],
-    [2026, "belgium", monza.layout],
-    [2026, "belgium", ""],
+    [2026, "italy", spielberg.layout],
+    [2026, "italy", ""],
   ])
     assert.equal(findCircuit(...args), undefined);
   assert.doesNotMatch(circuit(2026, "canada"), /id="course-map"/);
   for (const corrupt of [
-    (x) => (x.routes["2026/belgium"] = monza.layout),
-    (x) => (x.layouts[0].gpDate = "2026-07-20"),
+    (x) => (x.routes["2026/italy"] = spielberg.layout),
+    (x) => (x.layouts[0].gpDate = "2026-09-07"),
     (x) => (x.layouts[0].osm.sha256 = "missing"),
-    (x) => (x.layouts[0].dem.sha256 = monza.dem.sha256),
+    (x) => (x.layouts[0].dem.sha256 = spielberg.dem.sha256),
     (x) => (x.layouts[0].osm.licence = "unknown"),
     (x) => (x.layouts[0].dem.datum = "unknown"),
     (x) => (x.layouts[0].sectors = [1, 2]),
-    (x) => (x.layouts[0].osm.query = monza.osm.query),
-    (x) => (x.layouts[0].metres = 5793),
+    (x) => (x.layouts[0].osm.query = spielberg.osm.query),
+    (x) => (x.layouts[0].metres = 4326),
     (x) => (x.layouts[0].osm.landmarks = [1, 2, 3]),
     (x) => (x.layouts[0].direction = "counterclockwise"),
     (x) => x.layouts.push(x.layouts[0]),
@@ -140,22 +161,22 @@ test("seasons, event and layout identifiers fail closed", () => {
   }
 });
 test("unrelated tiles, future nodes, branches and missing OSM ways are rejected", () => {
-  const osm = read("osm", spa);
-  assert.throws(() => compile(spa, osm, read("dem", monza)));
-  assert.throws(() => route(spa, read("osm", monza)));
+  const osm = read("osm", monza);
+  assert.throws(() => compile(monza, osm, read("dem", spielberg)));
+  assert.throws(() => route(monza, read("osm", spielberg)));
   const way = osm.find((e) => e.type === "way");
   assert.throws(() =>
     route(
-      spa,
+      monza,
       osm.filter((e) => e !== way),
     ),
   );
   const previous = way.nodes[1];
   way.nodes[1] = way.nodes[0];
-  assert.throws(() => route(spa, osm), /Fork/);
+  assert.throws(() => route(monza, osm), /Fork/);
   way.nodes[1] = previous;
-  osm.find((e) => e.type === "node").timestamp = "2026-07-20T00:00:00Z";
-  assert.throws(() => route(spa, osm), /Post-snapshot/);
+  osm.find((e) => e.type === "node").timestamp = "2026-09-07T00:00:00Z";
+  assert.throws(() => route(monza, osm), /Post-snapshot/);
 });
 test("bilinear interpolation uses pixel centres and rejects holes", () => {
   const grid = {

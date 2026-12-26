@@ -1,6 +1,6 @@
 # Copernicus GLO-30 surface heights
 
-These three small grids are cropped, re-encoded and rounded derivatives of the public Copernicus GLO-30 digital surface model. They retain the native sample spacing. The data have their own licence, separate from any surrounding software. This independent work has no official endorsement.
+These two small grids are cropped, re-encoded and rounded derivatives of the public Copernicus GLO-30 digital surface model. They retain the native sample spacing. The data have their own licence, separate from any surrounding software. This independent work has no official endorsement.
 
 ## Notices for use and redistribution
 
@@ -22,6 +22,6 @@ Use is subject to the [Copernicus WorldDEM-30 licence, COP-DEM-GLO-30-F](https:/
 
 These small windows are from the [2021 Copernicus GLO-30 release](https://doi.org/10.5270/ESA-c5d3d65) via [AWS Open Data](https://registry.opendata.aws/copernicus-dem/). The [manifest](../manifest.json) identifies each exact source URL, object ETag, extraction time, native column/row offset, width, height and local SHA-256. Only the bounding cells required for the route are retained. No complete source tiles are stored.
 
-Grid positions are WGS84 pixel centres. Column c has longitude west + c × dx. Row r has latitude north − r × dy. Native spacing is one arcsecond in latitude. Longitude spacing is one arcsecond for Spielberg and Monza, and 1.5 arcseconds for Spa under the [GLO-30 posting rules](https://copernicus-dem-30m.s3.amazonaws.com/readme.html). Heights above EGM2008 are rounded to 0.1 m for storage. GDAL 3.10.3 independently verified native samples and coordinates before rounding. This does not establish survey accuracy.
+Grid positions are WGS84 pixel centres. Column c has longitude west + c × dx. Row r has latitude north − r × dy. Native spacing is one arcsecond in latitude. Longitude spacing is one arcsecond for Spielberg and Monza under the [GLO-30 posting rules](https://copernicus-dem-30m.s3.amazonaws.com/readme.html). Heights above EGM2008 are rounded to 0.1 m for storage. GDAL 3.10.3 independently verified native samples and coordinates before rounding. This does not establish survey accuracy.
 
 Keep the credits, liability disclaimer and licence obligations with any redistribution of these adapted data and the derived elevation profiles.

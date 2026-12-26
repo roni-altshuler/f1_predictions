@@ -113,6 +113,8 @@ function sources(c: Entry, course: Course) {
  </details>`;
 }
 export function circuit(year: number, event: Race) {
+  if (year === 2026 && event === "belgium")
+    return `<section class="card"><h2>Circuit temporarily unavailable</h2><p>Belgium’s layout, elevation profile and route download are temporarily unavailable pending rights clarification.</p><p>Official sector boundaries unavailable.</p><p>Available circuits · ${circuitLinks(year)}</p></section>`;
   const c = findCircuit(year, event);
   if (!c)
     return `<section class="card"><h2>Circuit unavailable</h2><p>There is no reviewed layout for ${title(event)} in ${year}. Explore a mapped course instead.</p>${circuitLinks(year)}</section>`;

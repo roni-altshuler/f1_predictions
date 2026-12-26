@@ -1,14 +1,19 @@
 # Circuit explorer data
 
-The 2026 pilot covers three Grand Prix courses. In the archive, open **Belgium**, **Italy** or **Austria**, then **Circuit**. Select a named section, either extreme, the map or the profile. The lap slider also accepts arrow keys, Home and End. The other race pages explicitly show unavailable layouts.
+The 2026 pilot covers two Grand Prix courses. In the archive, open **Italy** or **Austria**, then **Circuit**. Select a named section, either extreme, the map or the profile. The lap slider also accepts arrow keys, Home and End. The other race pages explicitly show unavailable layouts.
+
+Belgium’s 2026 circuit page remains accessible. Its layout, landmarks, elevation profile and download are temporarily unavailable pending clarification of the [circuit operator’s layout policy](https://www.spa-francorchamps.be/assets/eee3e897-e894-437b-b517-7e711f5d283f/uk-csf-use-of-the-image-of-the-spa-francorchamps-circuit.pdf). This review is separate from the OpenStreetMap database licence.
 
 | Event | Course | Lap | Turns | Surface minimum / maximum | Estimated gain | Smoothing range |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [Belgium](https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_competition_visa.pdf#page=4) | Spa-Francorchamps | 7.004 km | [19](https://press.pirelli.com/pirelli-gets-ready-for-the-ultimate-drivers-track/) | 365 / 467 m | 139 m | 132–149 m |
 | [Italy](https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_competition_visa.pdf#page=4) | Monza | 5.793 km | [11](https://www.monzanet.it/en/circuit/) | 180 / 202 m | 49 m | 32–72 m |
 | [Austria](https://www.fia.com/system/files/decision-document/2026_austrian_grand_prix_-_competition_visa.pdf#page=4) | Red Bull Ring | 4.326 km | [10](https://www.redbullring.com/en/events-tickets/formula-1/formula-1-circuit/) | 679 / 740 m | 79 m | 74–83 m |
 
-All three run clockwise. The event links identify the 2026 competition visas, `6. The [FIA licensed circuit list](https://www.fia.com/sites/default/files/circuits_fia20261104.pdf) also records lap lengths. Spielberg uses the revised centreline measurement. Turn counts follow the linked sources. Only isolated course facts are used. No official maps, sector boundaries, recorded laps, timing, racing lines or telemetry are included. Numbered pins identify three OSM landmarks per course. They do not indicate sectors or turn numbers.
+Both courses run clockwise. See §6 of each linked 2026 competition visa. The [FIA licensed circuit list](https://www.fia.com/sites/default/files/circuits_fia20261104.pdf) also records lap lengths. Spielberg uses the revised centreline measurement. Turn counts follow the linked sources. Only isolated course facts are used. No official maps, sector boundaries, recorded laps, timing, racing lines or telemetry are included. Numbered pins identify three OSM landmarks per course. They do not indicate sectors or turn numbers.
+
+### Sector references
+
+The 2026 FIA Formula 1 Race Director documents identify the timing lines on page 2 of each map set. See [Belgium, document 7 v4](https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf#page=2), [Italy, document 6](https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf#page=2) and [Austria, document 7](https://www.fia.com/system/files/decision-document/2026_austrian_grand_prix_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf#page=2). These links are for reference only. Under the [FIA website terms, §§3.5–3.9](https://www.fia.com/file/83930/download#page=3), we have no confirmed permission to incorporate these maps or their data. Official sector boundaries remain unavailable in RaceIQ.
 
 ## Two independent data sources
 
@@ -20,11 +25,10 @@ The [manifest](manifest.json) records the historical Overpass query, snapshot, r
 
 | Dated relation | Snapshot | Course selection |
 | --- | --- | --- |
-| [Spa v23](https://www.openstreetmap.org/relation/284560/history/23) | 19 July | Excludes the pit lane. No separate finish is tagged. |
 | [Monza v33](https://www.openstreetmap.org/relation/284565/history/33) | 6 September | Uses the first chicane and omits the pit lane. Start and finish share a node. |
 | [Spielberg v8](https://www.openstreetmap.org/relation/5309181/history/8) | 28 June | Excludes the pit lane, motorcycle chicane and long lap. The finish is distinct from the start. |
 
-The importer follows directed ways from the mapped start, rejecting branches, crossings, gaps and unexpected lengths. Route closure means returning to that start. Distances use a local WGS84 tangent plane. Measured lengths are about 7,004, 5,798 and 4,309 m respectively. The slider scales this distance axis to the documented lap length. Pins sit at the distance midpoint of named ways. Coordinates retain the original seven decimal places without implying survey precision.
+The importer follows directed ways from the mapped start, rejecting branches, crossings, gaps and unexpected lengths. Route closure means returning to that start. Distances use a local WGS84 tangent plane. Measured lengths are about 5,798 and 4,309 m respectively. The slider scales this distance axis to the documented lap length. Pins sit at the distance midpoint of named ways. Coordinates retain the original seven decimal places without implying survey precision.
 
 ### Elevation
 
