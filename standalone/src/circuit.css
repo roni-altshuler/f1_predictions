@@ -1,0 +1,350 @@
+.atlas {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.map-block,
+.profile-block {
+  min-width: 0;
+}
+.map-block {
+  background: #292826;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.map-name {
+  padding: 25px 28px 0;
+}
+.map-name .kicker,
+.map-credit a {
+  color: var(--on-graphite);
+}
+.map-name h2 {
+  margin-top: 5px;
+}
+.map-spec,
+.locations,
+.terrain-stats,
+.scrub,
+.profile-title {
+  display: flex;
+  align-items: center;
+}
+.map-spec {
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #e6e1db;
+  font-size: 14px;
+}
+.map-spec span {
+  border-inline: 1px solid #827b74;
+  padding-inline: 12px;
+}
+.map-credit {
+  font-size: 12px;
+  padding: 13px 16px;
+  text-align: center;
+}
+.map-credit a:focus-visible {
+  outline-color: #ffcab9;
+}
+#course-map {
+  width: 100%;
+  max-height: 370px;
+  display: block;
+  cursor: crosshair;
+  margin: auto;
+}
+.profile-block {
+  padding: 27px 30px 22px;
+}
+.profile-title,
+.scrub {
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.profile-title {
+  margin: 6px 0 20px;
+}
+.profile-title h2 {
+  margin: 0;
+}
+#track-value {
+  color: var(--oxide-deep);
+  font-size: 18px;
+  font-weight: bold;
+}
+.terrain-stats {
+  align-items: stretch;
+  gap: 10px;
+}
+.terrain-stats > * {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  background: var(--paper);
+  border-radius: 10px;
+  color: var(--ink);
+  padding: 12px;
+  font-size: 21px;
+  font-weight: bold;
+}
+.terrain-stats span {
+  font-size: 13px;
+  color: var(--dim);
+}
+.terrain-stats button:hover,
+.terrain-stats button[aria-pressed="true"],
+.locations button:is(:hover, [aria-pressed="true"]) {
+  background: var(--oxide-pale);
+  border-color: var(--oxide);
+}
+.terrain-stats button span,
+.locations button {
+  color: var(--oxide-deep);
+}
+.trace {
+  margin: 10px 8px 4px;
+}
+#elevation {
+  display: block;
+  width: 100%;
+  height: 136px;
+  cursor: crosshair;
+  overflow: visible;
+}
+.scrub {
+  font-size: 12px;
+  font-weight: 400;
+}
+#lap-distance {
+  width: 100%;
+  cursor: pointer;
+  height: 44px;
+  accent-color: var(--oxide);
+  margin: 0;
+}
+.locations {
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.locations button {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 8px 11px;
+  font-size: 14px;
+  gap: 7px;
+}
+.locations b {
+  background: #ffcab9;
+  border-radius: 50%;
+  width: 21px;
+  line-height: 21px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.profile-block p {
+  font-size: 14px;
+  margin: 13px 0 0;
+}
+.profile-block .sector-note {
+  margin-top: 6px;
+  font-weight: bold;
+}
+.course-notes {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 2px;
+}
+.course-notes p {
+  max-width: 90ch;
+}
+.other-tracks {
+  font-size: 14px;
+}
+.other-tracks a {
+  display: inline-block;
+  padding: 12px 6px;
+}
+@media (max-width: 995px) {
+  .profile-block {
+    padding: 20px;
+  }
+  .map-name {
+    padding: 22px 18px 0;
+  }
+  .map-spec {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .map-spec span {
+    padding-inline: 7px;
+  }
+  .terrain-stats > * {
+    font-size: 18px;
+    padding: 8px;
+  }
+  .locations button {
+    font-size: 13px;
+    padding: 7px;
+  }
+}
+@media (max-width: 799px) {
+  .atlas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #course-map {
+    max-height: 302px;
+  }
+  .map-name {
+    padding: 18px 18px 8px;
+  }
+  .map-credit {
+    padding: 9px;
+  }
+  #elevation {
+    height: 104px;
+  }
+  .profile-title {
+    margin-bottom: 12px;
+  }
+  .profile-block {
+    padding: 18px;
+  }
+  .terrain-stats {
+    gap: 6px;
+  }
+}
+@media (max-width: 510px) {
+  .local a:last-child {
+    grid-column: auto;
+  }
+  .locations button {
+    flex: auto;
+  }
+  .profile-block {
+    padding: 15px 13px;
+  }
+  .profile-block .kicker {
+    font-size: 11px;
+  }
+  .terrain-stats > * {
+    font-size: 17px;
+    padding: 9px 6px;
+  }
+  .terrain-stats span {
+    font-size: 12px;
+  }
+  #track-value {
+    font-size: 16px;
+  }
+  .map-spec {
+    column-gap: 8px;
+  }
+}
+@media (forced-colors: active) {
+  #course-map,
+  #elevation {
+    forced-color-adjust: none;
+  }
+  #course-map {
+    background: #292826;
+  }
+  #elevation {
+    background: white;
+  }
+  .atlas [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.course-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.course-head .toolbar {
+  margin: 0 0 6px;
+  gap: 12px;
+}
+.course-head .race-head {
+  order: -1;
+  margin: 0;
+}
+.course-head h1 {
+  font-size: 38px;
+  margin: 4px 0;
+}
+.course-head .steps {
+  margin-left: 0;
+}
+.course-head .pick {
+  width: 218px;
+}
+.course-head + .local {
+  margin-block: 6px 16px;
+}
+.terrain-stats button {
+  justify-content: stretch;
+}
+.map-reading {
+  font-size: 14px;
+  text-align: center;
+  font-weight: 700;
+  padding: 4px;
+}
+.map-credit {
+  padding-top: 5px;
+}
+@media (max-width: 799px) {
+  .course-head .toolbar {
+    width: 100%;
+  }
+  .course-head .pick {
+    flex: 1;
+  }
+  .course-head .race-head {
+    margin: 0;
+  }
+  .course-head .steps {
+    margin-left: auto;
+  }
+  .course-head .kicker {
+    display: none;
+  }
+  .course-head .toolbar {
+    margin-bottom: 0;
+  }
+  .course-head h1 {
+    font-size: 24px;
+  }
+  .map-reading {
+    font-size: 13px;
+  }
+}
+.profile-block .sensitivity {
+  font-size: 13px;
+  margin-top: 8px;
+}
+@media (max-width: 510px) {
+  .course-head .pick {
+    width: auto;
+  }
+  .terrain-stats span {
+    font-size: 11px;
+  }
+  .course-head .steps {
+    width: 100%;
+  }
+}

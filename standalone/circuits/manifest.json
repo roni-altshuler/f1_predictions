@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "routes": {
+    "2026/belgium": "spa-gp-2026-v1",
+    "2026/italy": "monza-gp-2026-v1",
+    "2026/austria": "spielberg-gp-2026-v1"
+  },
+  "layouts": [
+    {
+      "season": 2026,
+      "event": "belgium",
+      "layout": "spa-gp-2026-v1",
+      "name": "Spa-Francorchamps",
+      "gpDate": "2026-07-19",
+      "metres": 7004,
+      "turns": 19,
+      "direction": "clockwise",
+      "sectors": null,
+      "facts": {
+        "visa": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_competition_visa.pdf#page=4",
+        "turns": "https://press.pirelli.com/pirelli-gets-ready-for-the-ultimate-drivers-track/"
+      },
+      "osm": {
+        "licence": "ODbL-1.0",
+        "relation": 284560,
+        "version": 23,
+        "start": 258602622,
+        "landmarks": [
+          126835639,
+          24449918,
+          176133745
+        ],
+        "exclude": {
+          "323851541": "Pit Lane"
+        },
+        "asOf": "2026-07-19T00:00:00Z",
+        "query": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A15%5D%5Bdate%3A%222026-07-19T00%3A00%3A00Z%22%5D%3Brel%28284560%29%3B%28._%3B%3E%3B%29%3Bout+meta%3B",
+        "retrieved": "2026-12-26T04:46:39.997699+00:00",
+        "rawSha256": "593177e35732f341a087a50dd4153aa0d26646b3fb3f98d599df42329d9297b0",
+        "sha256": "202c9b1dbf5b7c1612f813e53238276e4ff0148836d2346ce49290999473aaa8"
+      },
+      "dem": {
+        "licence": "COP-DEM-GLO-30-F",
+        "datum": "EGM2008",
+        "source": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E005_00_DEM/Copernicus_DSM_COG_10_N50_00_E005_00_DEM.tif",
+        "etag": "64810b394847bc9a2796e23ab8f69d22",
+        "retrieved": "2026-12-26T04:46:20.500784+00:00",
+        "pixelWindowXYWH": [
+          2302,
+          1993,
+          46,
+          69
+        ],
+        "roundingM": 0.1,
+        "sha256": "f37c6362e3ffd00617459869f73c8cc2d8436c835838dddc0a0ff51a0f300c71"
+      }
+    },
+    {
+      "season": 2026,
+      "event": "italy",
+      "layout": "monza-gp-2026-v1",
+      "name": "Monza",
+      "gpDate": "2026-09-06",
+      "metres": 5793,
+      "turns": 11,
+      "direction": "clockwise",
+      "sectors": null,
+      "facts": {
+        "visa": "https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_competition_visa.pdf#page=4",
+        "turns": "https://www.monzanet.it/en/circuit/"
+      },
+      "osm": {
+        "licence": "ODbL-1.0",
+        "relation": 284565,
+        "version": 33,
+        "start": 1828499259,
+        "landmarks": [
+          179968220,
+          179968229,
+          179968239
+        ],
+        "exclude": {
+          "38168747": "Pit Lane"
+        },
+        "asOf": "2026-09-06T00:00:00Z",
+        "query": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A15%5D%5Bdate%3A%222026-09-06T00%3A00%3A00Z%22%5D%3Brel%28284565%29%3B%28._%3B%3E%3B%29%3Bout+meta%3B",
+        "retrieved": "2026-12-26T04:46:40.888807+00:00",
+        "rawSha256": "ca8e7cb5cee074f678ac61afcc1400b6e131c199db433d0926d6c41fc50e5a21",
+        "sha256": "2983735704ce00589d60c427b63166d67b31e67a96887d849b51df4fecdcccc9"
+      },
+      "dem": {
+        "licence": "COP-DEM-GLO-30-F",
+        "datum": "EGM2008",
+        "source": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E009_00_DEM/Copernicus_DSM_COG_10_N45_00_E009_00_DEM.tif",
+        "etag": "97e9315851b9a160adae1797f5cbf7d0",
+        "retrieved": "2026-12-26T04:47:42.886716+00:00",
+        "pixelWindowXYWH": [
+          1010,
+          1327,
+          60,
+          72
+        ],
+        "roundingM": 0.1,
+        "sha256": "e8e19a940f4e76fa9b72c710b202bc7fa41d89df292bc936ee54bafbab02f13f"
+      }
+    },
+    {
+      "season": 2026,
+      "event": "austria",
+      "layout": "spielberg-gp-2026-v1",
+      "name": "Red Bull Ring",
+      "gpDate": "2026-06-28",
+      "metres": 4326,
+      "turns": 10,
+      "direction": "clockwise",
+      "sectors": null,
+      "facts": {
+        "visa": "https://www.fia.com/system/files/decision-document/2026_austrian_grand_prix_-_competition_visa.pdf#page=4",
+        "turns": "https://www.redbullring.com/en/events-tickets/formula-1/formula-1-circuit/"
+      },
+      "osm": {
+        "licence": "ODbL-1.0",
+        "relation": 5309181,
+        "version": 8,
+        "start": 13826152421,
+        "landmarks": [
+          347958266,
+          822592401,
+          822592407
+        ],
+        "exclude": {
+          "289111668": "Boxenstraße",
+          "823820476": "MotoGP Long Lap Penalty",
+          "1077423714": "Moto GP chicane"
+        },
+        "asOf": "2026-06-28T00:00:00Z",
+        "query": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A15%5D%5Bdate%3A%222026-06-28T00%3A00%3A00Z%22%5D%3Brel%285309181%29%3B%28._%3B%3E%3B%29%3Bout+meta%3B",
+        "retrieved": "2026-12-26T04:46:42.674641+00:00",
+        "rawSha256": "74ae6321ac469f3d81549ce562f34db08c6b342adc6aa2f8959152a5b39dcedd",
+        "sha256": "723acc37596627783799bb0a4e62d419f6a086f78d709a4d7d5db25a66b7188f"
+      },
+      "dem": {
+        "licence": "COP-DEM-GLO-30-F",
+        "datum": "EGM2008",
+        "source": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E014_00_DEM/Copernicus_DSM_COG_10_N47_00_E014_00_DEM.tif",
+        "etag": "2666066f98c84f21636037d4b686190f",
+        "retrieved": "2026-12-26T04:48:14.488286+00:00",
+        "pixelWindowXYWH": [
+          2714,
+          2785,
+          62,
+          27
+        ],
+        "roundingM": 0.1,
+        "sha256": "04fa7142f44bd3a495afedb7dbe68d2af3dbbbfdbd0e341ce7d38dd637f7af76"
+      }
+    }
+  ]
+}

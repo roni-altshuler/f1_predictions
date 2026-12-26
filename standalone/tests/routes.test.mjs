@@ -87,6 +87,7 @@ test("every race view and watch link is scoped to its own archive year", () => {
   assert.deepEqual(ids, races);
   assert.deepEqual(raceViews, [
     "pre-race",
+    "circuit",
     "replay",
     "strategy",
     "telemetry",

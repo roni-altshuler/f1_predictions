@@ -17,6 +17,7 @@ import {
 } from "./model.ts";
 import { planner, mountPlanner } from "./planner.ts";
 import { strategy, mountStrategy } from "./strategy.ts";
+import { circuit, circuitLinks, mountCircuit } from "./circuit.ts";
 import { replay, mountReplay } from "./replay.ts";
 
 const main = document.querySelector<HTMLElement>("main")!;
@@ -31,6 +32,7 @@ const labels: Record<Section, string> = {
 };
 const raceLabels: Record<View, string> = {
   "pre-race": "Pre-race",
+  circuit: "Circuit",
   replay: "Replay",
   strategy: "Strategy",
   telemetry: "Telemetry",
@@ -99,12 +101,21 @@ function home(year: number) {
  <div id="count" role="status">${ids.length} race pages · A–Z</div>
  <div class="directory" id="results">${raceLinks()}</div>`
           : `<p>Race pages, results and winner estimates for this season are unavailable. No other season’s data is shown.</p>${arrow(pageFor(archiveYear), "Browse the 2026 race pages")}`),
-      panel(
-        "Calendar",
-        "Plan a watch day",
-        "Pick a personal date and download a calendar reminder.",
-        arrow(pageFor(year, "calendar"), "Open calendar"),
-      ) + archiveSummary(year),
+      (current
+        ? panel(
+            "Circuit explorer",
+            "Follow the elevation",
+            "Explore a Grand Prix layout and its estimated surface profile.",
+            circuitLinks(year),
+          )
+        : "") +
+        panel(
+          "Calendar",
+          "Plan a watch day",
+          "Pick a personal date and download a calendar reminder.",
+          arrow(pageFor(year, "calendar"), "Open calendar"),
+        ) +
+        archiveSummary(year),
     )
   );
 }
@@ -114,12 +125,13 @@ function eventPage(id: Race, view: View) {
     key
       ? `<a href="${pathFor(key, view)}" aria-label="${name} race in alphabetical order">${icon}</a>`
       : `<span aria-hidden="true">${icon}</span>`;
-  const heading = `<div class="toolbar">${seasonPicker(archiveYear)}
+  const heading = `<div class="${view === "circuit" ? "course-head" : "event-head"}"><div class="toolbar">${seasonPicker(archiveYear)}
  <label class="pick">Race page<select id="event">${ids.map((key) => `<option value="${key}" ${key === id ? "selected" : ""}>${title(key)}</option>`).join("")}</select></label>
  <div class="steps">${step(ids[i - 1], "Previous", "‹")}${step(ids[i + 1], "Next", "›")}</div></div>
- <div class="race-head"><span class="kicker">2026 archive / Race page</span><h1>${title(id)}</h1></div>
+ <div class="race-head"><span class="kicker">2026 archive / Race page</span><h1>${title(id)}</h1></div></div>
  <nav class="local" aria-label="Race analysis">${raceViews.map((k) => `<a href="${pathFor(id, k)}" ${view === k ? 'aria-current="page"' : ""}>${raceLabels[k]}</a>`).join("")}</nav>`;
-  const content: Record<View, string> = {
+  if (view === "circuit") return heading + circuit(archiveYear, id);
+  const content: Record<Exclude<View, "circuit">, string> = {
     "pre-race": `<span class="kicker">Pre-race · Winner probabilities</span><h2>Forecast withheld</h2><p>${coverage(id)}</p>
  <details><summary>What would qualify?</summary><p>A complete field of driver probabilities must match this event and session. We require a frozen model version, reviewed data rights and independent evidence of publication before the start. A reconstruction cannot fill that gap.</p></details>`,
     replay: `<h2>Race replay unavailable</h2><p>No cleared lap history is included for ${title(id)}. The separate demo uses three fictional cars.</p>${arrow(pageFor(archiveYear, "demo/replay"), "Open fictional replay")}`,
@@ -246,6 +258,7 @@ function render(focus = false) {
     main.innerHTML = `<section class="card narrow"><h1>Choose an archive page</h1><p>This link does not identify a unique race. Round numbers changed across calendars, so no race was selected.</p>${arrow(base + pageFor(archiveYear), "Open the 2026 archive")}</section>`;
   } else if (route.kind === "event") {
     main.innerHTML = eventPage(route.id, route.view);
+    if (route.view === "circuit") mountCircuit(route.year, route.id);
     const picker = document.querySelector<HTMLSelectElement>("#event")!;
     picker.onchange = () => {
       location.hash = pathFor(picker.value as Race, route.view);

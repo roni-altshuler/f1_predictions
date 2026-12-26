@@ -4,6 +4,8 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 
+import { findCircuit } from "../src/circuit.ts";
+import { decode } from "../src/geometry.ts";
 import { serve } from "../serve.mjs";
 import { ids, pathFor, raceViews, title } from "../src/model.ts";
 const { server, origin } = await serve();
@@ -163,6 +165,87 @@ async function exercise(width) {
   await check("record");
   await primary("Archive");
   await visible("Race centre");
+  await locator("aside")
+    .getByRole("link", { name: "Belgium", exact: true })
+    .click();
+  for (const id of ["belgium", "italy", "austria"]) {
+    const c = findCircuit(2026, id);
+    if (id !== "belgium") await locator("#event").selectOption(id);
+    await visible(c.name);
+    await visible("Official sector boundaries unavailable.");
+    await check("circuit-" + id);
+    const slider = locator("#lap-distance");
+    await slider.press("Home");
+    assert.equal(await slider.inputValue(), "0");
+    const startPin = await locator("#course-pin").getAttribute("transform");
+    await slider.press("ArrowRight");
+    assert.equal(await slider.inputValue(), "1");
+    assert.notEqual(
+      await locator("#course-pin").getAttribute("transform"),
+      startPin,
+    );
+    await slider.press("End");
+    assert.equal(await slider.inputValue(), String(c.metres));
+    assert.equal(await locator("#crosshair").getAttribute("x1"), "520");
+    assert.equal(
+      await locator("#course-pin").getAttribute("transform"),
+      startPin,
+    );
+    await locator(".terrain-stats button").last().press("Enter");
+    assert.match(
+      await slider.getAttribute("aria-valuetext"),
+      new RegExp(
+        "elevation " + Math.round(Math.max(...c.elevation) / 10) + " m",
+      ),
+    );
+    await locator(".locations button").nth(1).press("Space");
+    assert.equal(await slider.inputValue(), String(c.marks[1].metre));
+    assert.equal(await locator(".locations [aria-pressed=true]").count(), 1);
+    const graph = locator("#elevation");
+    if (width < 400) await graph.tap();
+    else await graph.click();
+    assert(Math.abs(Number(await slider.inputValue()) - c.metres / 2) < 25);
+    const mark = locator("#course-map [data-stop] text").last();
+    if (width < 400) await mark.tap();
+    else await mark.click();
+    assert.equal(await slider.inputValue(), String(c.marks[2].metre));
+    assert.equal(
+      await locator("#crosshair").getAttribute("x1"),
+      await locator("#elevation-pin").getAttribute("cx"),
+    );
+    await locator("#course-map").click();
+    assert.notEqual(await slider.inputValue(), String(c.marks[2].metre));
+    await locator(".course-notes summary").press("Enter");
+    await visible(/The organisations in charge of the Copernicus programme/);
+    if (width === 390 || width === 1440) {
+      const wait = p.waitForEvent("download");
+      await locator("#geometry-download").click();
+      const result = await wait;
+      assert.equal(result.suggestedFilename(), c.layout + ".geojson");
+      const saved = JSON.parse(readFileSync(await result.path(), "utf8"));
+      assert.deepEqual(saved.geometry.coordinates, decode(c.line));
+      assert.equal(
+        saved.properties.attribution,
+        "© OpenStreetMap contributors",
+      );
+      assert.equal(
+        saved.properties.licence,
+        "https://opendatacommons.org/licenses/odbl/1-0/",
+      );
+      assert.equal(saved.properties.asOf, c.asOf);
+      assert(!("elevation" in saved.properties));
+    }
+    if (id === "belgium") await check("circuit-notices");
+  }
+  await locator("#event").selectOption("canada");
+  await visible("Circuit unavailable");
+  assert.equal(await locator("#lap-distance").count(), 0);
+  await check("circuit-unavailable");
+  await locator("#season").selectOption("2025");
+  await visible(/2025 archive/i);
+  assert.equal(await locator("main a[href$='/circuit']").count(), 0);
+  await locator("#season").selectOption("2026");
+  await visible("23 race pages");
   await locator("#search").fill("<img src=x>");
   await visible("No match.");
   assert.equal(await locator("#results img").count(), 0);
@@ -236,7 +319,7 @@ async function exercise(width) {
   console.log(
     "PASS",
     width,
-    "px · search, keyboard, replay, strategy, record, holds, calendar export, history and recovery",
+    "px · circuits, search, keyboard, replay, strategy, record, holds, calendar export, history and recovery",
   );
 }
 try {
@@ -261,13 +344,17 @@ try {
         [id, pathFor(id, view)],
       );
       assert.equal(await p.locator("h1").innerText(), title(id));
+      assert.equal(
+        await p.locator("#course-map").count(),
+        view === "circuit" && findCircuit(2026, id) ? 1 : 0,
+      );
       assert.doesNotMatch(await p.locator("main").innerText(), /\d\s*%/);
       assert.equal(await p.locator(".rp, .driver, #strategy-plans").count(), 0);
     }
   console.log(
     "PASS",
     ids.length * raceViews.length,
-    "event routes without data or synthetic bleed",
+    "event routes without cross-event or synthetic data leakage",
   );
   for (const path of [
     "/race/16",

@@ -19,9 +19,19 @@ test("release directory contains only self-contained pages with matching CSP pin
     }
     assert(html.includes("connect-src 'none'"));
     assert(
-      !/git-lfs.github.com|\.json\b|motorsportverse\/|fastf1|openf1|https?:\/\//i.test(
+      !/git-lfs.github.com|\.json\b|motorsportverse\/|fastf1|openf1/i.test(
         html,
       ),
+    );
+    // Manual attribution and licence links only. All resource loads are still forbidden.
+    assert.deepEqual(
+      [...html.matchAll(/https?:\/\/[^"\s]+/g)].map((m) => m[0]).sort(),
+      [
+        "https://www.openstreetmap.org/copyright",
+        "https://www.openstreetmap.org/relation/",
+        "https://opendatacommons.org/licenses/odbl/1-0/",
+        "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+      ].sort(),
     );
     assert(!html.includes("generatedAt"));
     assert(
