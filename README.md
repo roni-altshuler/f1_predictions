@@ -26,7 +26,7 @@ Open `http://127.0.0.1:4173/f1_predictions/` on this computer. The local server 
 ## Explore the app
 
 - **Archive and calendar.** Search 23 existing race-page names in the 2026 directory. Prior seasons show gaps. Choose your own watch dates and import the downloaded calendar file. The calendar includes no official schedule or results.
-- **Circuit explorer.** In the 2026 archive, open **Belgium**, **Italy** or **Austria**, then select **Circuit**. Follow a mapped lap and compare estimated surface heights. The grid includes buildings and trees. Official sector boundaries and surveyed road heights are unavailable.
+- **Circuit explorer.** In the 2026 archive, open **Italy** or **Austria**, then select **Circuit**. Follow a mapped lap and compare estimated surface heights. The grid includes buildings and trees. Belgium’s layout, surface profile and download are temporarily unavailable pending rights clarification. Official sector boundaries and surveyed road heights are unavailable.
 - **Replay lab.** Follow three fictional cars through eight laps on an invented circuit. Play, pause or scrub to lap 3 for a stop and lap 5 for a caution.
 - **Strategy lab.** Adjust tyre wear and pit loss over 60 fictional laps. At 0.08 seconds of added wear per lap, a 24-second stop makes the one-stop and two-stop examples tie. The model assumes equal stints and leaves out traffic, fuel load and weather.
 - **Probabilities and telemetry.** No verified pre-race forecasts or licensed telemetry are bundled. Driver identification is off. Winner accuracy remains unscored.

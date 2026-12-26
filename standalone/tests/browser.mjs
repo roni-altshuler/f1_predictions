@@ -166,11 +166,11 @@ async function exercise(width) {
   await primary("Archive");
   await visible("Race centre");
   await locator("aside")
-    .getByRole("link", { name: "Belgium", exact: true })
+    .getByRole("link", { name: "Italy", exact: true })
     .click();
-  for (const id of ["belgium", "italy", "austria"]) {
+  for (const id of ["italy", "austria"]) {
     const c = findCircuit(2026, id);
-    if (id !== "belgium") await locator("#event").selectOption(id);
+    if (id !== "italy") await locator("#event").selectOption(id);
     await visible(c.name);
     await visible("Official sector boundaries unavailable.");
     await check("circuit-" + id);
@@ -235,8 +235,18 @@ async function exercise(width) {
       assert.equal(saved.properties.asOf, c.asOf);
       assert(!("elevation" in saved.properties));
     }
-    if (id === "belgium") await check("circuit-notices");
+    if (id === "italy") await check("circuit-notices");
   }
+  await locator("#event").selectOption("belgium");
+  await visible(/temporarily unavailable pending rights clarification/);
+  assert.equal(
+    await locator(
+      "#course-map, #elevation, #lap-distance, #geometry-download, .locations, a[download]",
+    ).count(),
+    0,
+  );
+  assert.equal(await locator(".card a[href$='/circuit']").count(), 2);
+  await check("circuit-hold");
   await locator("#event").selectOption("canada");
   await visible("Circuit unavailable");
   assert.equal(await locator("#lap-distance").count(), 0);
@@ -344,6 +354,18 @@ try {
         [id, pathFor(id, view)],
       );
       assert.equal(await p.locator("h1").innerText(), title(id));
+      if (view === "circuit" && id === "belgium") {
+        assert.match(
+          await p.locator("main").innerText(),
+          /temporarily unavailable pending rights clarification/,
+        );
+        assert.equal(
+          await p
+            .locator("a[download], #elevation, #geometry-download")
+            .count(),
+          0,
+        );
+      }
       assert.equal(
         await p.locator("#course-map").count(),
         view === "circuit" && findCircuit(2026, id) ? 1 : 0,

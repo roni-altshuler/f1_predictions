@@ -105,7 +105,7 @@ function home(year: number) {
         ? panel(
             "Circuit explorer",
             "Follow the elevation",
-            "Explore a Grand Prix layout and its estimated surface profile.",
+            "Explore the two available layouts and estimated surface profiles for Monza and Spielberg.",
             circuitLinks(year),
           )
         : "") +
