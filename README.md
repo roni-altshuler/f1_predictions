@@ -2,11 +2,13 @@
 
 # RaceIQ
 
-Explore Grand Prix circuits, plan a watch day and compare pit strategies in a standalone, offline app.
+Explore Grand Prix circuits, plan a watch day and compare pit strategies in your browser.
 
-**Local demo · No live feed · Winner accuracy unscored**
+**[Open RaceIQ](https://f1-predictions-rust.vercel.app/)**
 
-[Run locally](#run-locally) · [What the demo shows](#what-the-demo-shows) · [Source and release checks](standalone/README.md)
+The standalone site is live. Once loaded, it works offline. There is no live timing feed or verified winner forecast.
+
+[Run locally](#run-locally) · [Explore the app](#explore-the-app) · [Source and release checks](standalone/README.md)
 
 ## Run locally
 
@@ -19,15 +21,15 @@ npm run build
 npm start
 ```
 
-Open [RaceIQ on this computer](http://127.0.0.1:4173/f1_predictions/). The local server listens on loopback. Stop it with Ctrl+C. For the full checks, run `npm run check` in `standalone` with Chromium installed. Set `CHROMIUM_PATH` if needed.
+Open `http://127.0.0.1:4173/f1_predictions/` on this computer. The local server listens on loopback. Stop it with Ctrl+C. For the full checks, run `npm run check` in `standalone` with Chromium installed. Set `CHROMIUM_PATH` if needed.
 
-## What the demo shows
+## Explore the app
 
 - **Archive and calendar.** Search 23 existing race-page names in the 2026 directory. Prior seasons show gaps. Choose your own watch dates and import the downloaded calendar file. The calendar includes no official schedule or results.
-- **Circuit explorer.** In the 2026 archive, open [Belgium](http://127.0.0.1:4173/f1_predictions/#/f1/2026/belgium/race/circuit), Italy or Austria and select **Circuit**. Follow a mapped lap and compare estimated surface heights. The grid includes buildings and trees. Official sector boundaries and surveyed road heights are unavailable.
+- **Circuit explorer.** In the 2026 archive, open **Belgium**, **Italy** or **Austria**, then select **Circuit**. Follow a mapped lap and compare estimated surface heights. The grid includes buildings and trees. Official sector boundaries and surveyed road heights are unavailable.
 - **Replay lab.** Follow three fictional cars through eight laps on an invented circuit. Play, pause or scrub to lap 3 for a stop and lap 5 for a caution.
 - **Strategy lab.** Adjust tyre wear and pit loss over 60 fictional laps. At 0.08 seconds of added wear per lap, a 24-second stop makes the one-stop and two-stop examples tie. The model assumes equal stints and leaves out traffic, fuel load and weather.
-- **Probabilities and telemetry.** No verified pre-race forecasts or licensed telemetry are bundled. Driver identification is off. The examples cannot establish winner accuracy.
+- **Probabilities and telemetry.** No verified pre-race forecasts or licensed telemetry are bundled. Driver identification is off. Winner accuracy remains unscored.
 
 A scored forecast requires a full field of probabilities, an event and model identity, independent proof of publication before the start, and a settled winner. Each eligible race counts once. A later reconstruction cannot replace the original forecast.
 

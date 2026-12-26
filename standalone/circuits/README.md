@@ -8,7 +8,7 @@ The 2026 pilot covers three Grand Prix courses. In the archive, open **Belgium**
 | [Italy](https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_competition_visa.pdf#page=4) | Monza | 5.793 km | [11](https://www.monzanet.it/en/circuit/) | 180 / 202 m | 49 m | 32–72 m |
 | [Austria](https://www.fia.com/system/files/decision-document/2026_austrian_grand_prix_-_competition_visa.pdf#page=4) | Red Bull Ring | 4.326 km | [10](https://www.redbullring.com/en/events-tickets/formula-1/formula-1-circuit/) | 679 / 740 m | 79 m | 74–83 m |
 
-All three run clockwise. The event links identify the 2026 competition visas, `6. The [FIA licensed circuit list](https://www.fia.com/sites/default/files/circuits_fia20261104.pdf) also records lap lengths. Spielberg uses the revised centreline measurement. Turn counts follow the linked sources. Only isolated course facts are used. No official maps, sector boundaries, recorded laps, timing, racing lines or telemetry are included. Numbered pins identify three OSM landmarks per course. They do not indicate sectors or turn numbers.
+All three run clockwise. See §6 of each linked 2026 competition visa. The [FIA licensed circuit list](https://www.fia.com/sites/default/files/circuits_fia20261104.pdf) also records lap lengths. Spielberg uses the revised centreline measurement. Turn counts follow the linked sources. Only isolated course facts are used. No official maps, sector boundaries, recorded laps, timing, racing lines or telemetry are included. Numbered pins identify three OSM landmarks per course. They do not indicate sectors or turn numbers.
 
 ## Two independent data sources
 
