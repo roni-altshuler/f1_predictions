@@ -1,149 +1,37 @@
-<div align="center">
-
-<img src="website/public/brand/raceiq-logo.png" alt="RaceIQ" width="360" />
+<img src="standalone/docs/assets/raceiq.png" width="80" height="80" alt="RaceIQ open-wheel car and telemetry curve">
 
 # RaceIQ
 
-**A self-evaluating Formula 1 prediction platform.**
-RaceIQ forecasts every Grand Prix weekend, then scores itself against the real
-results — round after round — and ships the whole thing as a polished,
-interactive dashboard.
+Explore Formula 1 race pages, plan a watch day and compare pit strategies in a standalone, offline app.
 
-[**Live demo**](https://roni-altshuler.github.io/f1_predictions/) ·
-[Accuracy dashboard](https://roni-altshuler.github.io/f1_predictions/accuracy/) ·
-[Architecture](docs/ARCHITECTURE.md) ·
-[Contributing](CONTRIBUTING.md)
+**Local demo · No live feed · Winner accuracy unscored**
 
-[![CI](https://github.com/roni-altshuler/f1_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/roni-altshuler/f1_predictions/actions/workflows/ci.yml)
-&nbsp;[![Deploy](https://github.com/roni-altshuler/f1_predictions/actions/workflows/deploy.yml/badge.svg)](https://github.com/roni-altshuler/f1_predictions/actions/workflows/deploy.yml)
-&nbsp;![Python](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)
-&nbsp;![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)
-&nbsp;![Tests](https://img.shields.io/badge/tests-650%2B-2EA043)
-&nbsp;[![License](https://img.shields.io/badge/license-see%20LICENSE-blue)](LICENSE)
+[Run locally](#run-locally) · [What the demo shows](#what-the-demo-shows) · [Source and release checks](standalone/README.md)
 
-</div>
+## Run locally
 
----
+Use Node.js 24.22.3 and npm. From the repository root, run
 
-## What it does
-
-- **Predicts every weekend** of the 2026 season — qualifying pace, finishing
-  order, and win/podium probabilities, each with a confidence band.
-- **Honest, calibrated probabilities** — predictions are gated: raw numbers ship
-  until enough multi-season history exists to calibrate, at which point the
-  dashboard flips to calibrated output and shows a "Calibrated" badge. RaceIQ
-  never claims more confidence than the data supports.
-- **Grades its own homework** — every prediction is scored after the race
-  against a "last-race-winner" baseline. Round-by-round accuracy lives on the
-  [accuracy dashboard](https://roni-altshuler.github.io/f1_predictions/accuracy/)
-  and feeds an automated drift report and model-promotion gate.
-- **Driver-first UI** — results tables, standings, podiums, and championship
-  lanes are built around driver headshots rather than 3-letter codes.
-- **Sprint weekends are first-class** — Sprint Qualifying + Sprint Race sit
-  alongside Qualifying and the Grand Prix on each race page.
-- **Championship math** — "who can still win the title" lanes with
-  mathematical-elimination logic, plus living points-progression projections for
-  both the drivers' and constructors' championships.
-
-## Explore the live dashboard
-
-The deployed site is the best way to see RaceIQ in action — every page is live
-and updates automatically within minutes of each session:
-
-| Page | What you'll see |
-|---|---|
-| [Home](https://roni-altshuler.github.io/f1_predictions/) | Next-Grand-Prix predicted podium + season pulse |
-| [Race detail](https://roni-altshuler.github.io/f1_predictions/race/7/) | Per-weekend sessions, model forecast, circuit & strategy deep-dive |
-| [Standings](https://roni-altshuler.github.io/f1_predictions/standings/) | Drivers + constructors with points-progression projections |
-| [Who can still win](https://roni-altshuler.github.io/f1_predictions/standings/?tab=wdc) | Monte-Carlo title-race odds for drivers and teams |
-| [Accuracy](https://roni-altshuler.github.io/f1_predictions/accuracy/) | Round-by-round track record of the model vs. reality |
-| [Calendar](https://roni-altshuler.github.io/f1_predictions/calendar/) | Full season schedule with aerial circuit photography |
-
-## Quick start
-
-```bash
-# Run the dashboard against the JSON snapshot already in the repo
-cd website
-npm install
-npm run dev
-# → http://localhost:3000
+```sh
+cd standalone
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+npm start
 ```
 
-That's all you need to explore the product. To regenerate predictions from the
-Python pipeline, see **[SETUP.md](SETUP.md)**.
+Open [RaceIQ on this computer](http://127.0.0.1:4173/f1_predictions/). The local server listens on loopback. Stop it with Ctrl+C. For the full checks, run `npm run check` in `standalone` with Chromium installed. Set `CHROMIUM_PATH` if needed.
 
-## How it works (high level)
+## What the demo shows
 
-RaceIQ ingests official timing data and historical race archives, trains a
-per-race model on qualifying pace, circuit characteristics, and driver/team
-form, then runs a probabilistic sampler that turns pace into calibrated
-finishing-position probabilities. A separate per-lap race simulator models pit
-windows, safety cars, and tyre degradation to produce an independent
-probability stream.
+- **Archive and calendar.** Search 23 existing race-page names in the 2026 directory. Prior seasons show gaps. Choose your own watch dates and import the downloaded calendar file. Official race dates and results are excluded.
+- **Replay lab.** Follow three fictional cars through eight laps on an invented circuit. Play, pause or scrub to lap 3 for a stop and lap 5 for a caution.
+- **Strategy lab.** Adjust tyre wear and pit loss over 60 fictional laps. At 0.08 seconds of added wear per lap, a 24-second stop makes the one-stop and two-stop examples tie. The model assumes equal stints and leaves out traffic, fuel load and weather.
+- **Probabilities and telemetry.** No verified pre-race forecasts or licensed telemetry are bundled. Driver identification is off. The examples cannot establish winner accuracy.
 
-Every prediction is published to a static JSON contract that the Next.js
-dashboard reads at build time. The same JSON is replayed against actual results
-by an automated evaluation pipeline that scores accuracy and gates model
-promotion — so the site you see is always backed by a measured track record.
+A scored forecast requires a full field of probabilities, an event and model identity, independent proof of publication before the start, and a settled winner. Each eligible race counts once. A later reconstruction cannot replace the original forecast.
 
-## Documentation
+## Project scope
 
-| Guide | What's inside |
-|---|---|
-| [Architecture](docs/ARCHITECTURE.md) | System design, the prediction pipeline, target module boundaries, data flow |
-| [Setup](SETUP.md) | Local environment, dependencies, running the pipeline + site |
-| [Contributing](CONTRIBUTING.md) | Workflow, standards, the website↔pipeline data contract |
-| [Development](docs/DEVELOPMENT.md) | Day-to-day dev workflow, commands, conventions |
-| [Environment variables](docs/ENV_VARS.md) | Every env var the pipeline reads, with defaults |
-| [ML pipeline](docs/ML_PIPELINE.md) | Training methodology, calibration gating, leakage discipline |
-| [Model evaluation](docs/MODEL_EVALUATION.md) | Forward-eval methodology, per-round scoring |
-| [Performance](docs/PERFORMANCE.md) | Quantitative before/after across the ML phases |
-| [Data sources](docs/DATA_SOURCES.md) | Every external dataset and library, credited |
-| [Roadmap](docs/ROADMAP.md) | What's next |
-| [Rebrand notes](docs/REBRAND.md) | Status of the RaceIQ rename + remaining manual steps |
+The [standalone app](standalone/) uses RaceIQ’s calendar, reduced-motion and track-record code. The older [website](website/), [Python sources](src/) and [model card](MODEL_CARD.md) remain for historical reference. Their data and publishing jobs are outside the standalone build. The [legacy workflows](archive/workflows/) are preserved as inactive files.
 
-## Project layout
-
-```
-.
-├── README.md                  ← this file
-├── SETUP.md                   ← onboarding / local setup
-├── CONTRIBUTING.md            ← contributor workflow + standards
-├── pyproject.toml             ← project metadata + ruff / pytest / mypy config
-├── requirements*.txt          ← pinned Python dependencies (runtime + dev)
-├── docs/                      ← detailed engineering documentation
-├── src/                       ← pipeline entry points (training, export, eval, drift)
-├── models/                    ← calibration, race simulator, intervals, DNF, registry
-├── features/                  ← feature engineering
-├── scripts/                   ← utilities (headshot fetch, season rollover, analysis)
-├── website/                   ← Next.js static dashboard
-│   ├── src/                   ← React + TypeScript components
-│   └── public/                ← brand assets, headshots, JSON data snapshots
-├── tests/                     ← pytest suite (650+ tests)
-└── archive/                   ← superseded code kept for reference (not run/linted)
-```
-
-The `src/` modules are run by path from the CI workflows (e.g.
-`python src/gp_weekend.py`); `models/` and `features/` are the importable
-packages. A fuller target architecture (clean `core / services / ui / lib`
-boundaries) is sketched in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## License
-
-See [LICENSE](LICENSE). The license also documents the third-party data and
-image sources RaceIQ relies on (see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)
-for the full breakdown).
-
-## Acknowledgements
-
-Full credits live in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). Highlights:
-
-- **[FastF1](https://docs.fastf1.dev/)** — historical telemetry + lap-time archives.
-- **Jolpica / Ergast-compatible API** — standings + classified race results.
-- **[Wikimedia Commons](https://commons.wikimedia.org/)** — aerial circuit photography.
-- **[Next.js](https://nextjs.org/)**, **[Recharts](https://recharts.org/)**, **[visx](https://airbnb.io/visx/)**, **[Framer Motion](https://www.framer.com/motion/)** — frontend stack.
-- **[scikit-learn](https://scikit-learn.org/)**, **[XGBoost](https://xgboost.readthedocs.io/)**, **[LightGBM](https://lightgbm.readthedocs.io/)**, **[DuckDB](https://duckdb.org/)** — prediction + evaluation backbone.
-
-> RaceIQ is an independent analytics project and is **not affiliated with
-> Formula 1**, the FIA, or any team. "F1" and "Formula 1" are trademarks of
-> their respective owners.
+Created by Roni Altshuler with credit to [mar-antaya’s original framework](https://github.com/mar-antaya/2025_f1_predictions). See the [source licence](LICENSE) and [standalone notices](standalone/LICENSE). Third-party data and media remain subject to their owners’ terms. This independent project is unaffiliated with Formula 1, the FIA or any team.

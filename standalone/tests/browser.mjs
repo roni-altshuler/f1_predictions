@@ -1,0 +1,304 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+
+import { serve } from "../serve.mjs";
+import { ids, pathFor, raceViews, title } from "../src/model.ts";
+const { server, origin } = await serve();
+const executablePath =
+  process.env.CHROMIUM_PATH ??
+  (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
+const browser = await chromium.launch({ executablePath }).catch((e) => {
+  server.close();
+  throw e;
+});
+const axe = readFileSync(
+  createRequire(import.meta.url).resolve("axe-core/axe.min.js"),
+  "utf8",
+);
+const errors = [],
+  violations = [];
+let scans = 0;
+function observe(p) {
+  p.setDefaultTimeout(5000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("404 (Not Found)"))
+      errors.push(m.text());
+  });
+  return p.route("**/*", (r) => {
+    const url = r.request().url();
+    if (r.request().isNavigationRequest() && url.startsWith(origin + "/"))
+      return r.continue();
+    errors.push(url);
+    return r.abort();
+  });
+}
+async function exercise(width) {
+  const p = await browser.newPage({
+    viewport: { width, height: width < 400 ? 844 : 940 },
+    hasTouch: width < 400,
+    isMobile: width < 400,
+    reducedMotion: "reduce",
+  });
+  await observe(p);
+  const start = origin + (width === 1440 ? "/" : "/f1_predictions/");
+  const locator = (s) => p.locator(s);
+  const primary = (name) =>
+    locator("#primary").getByRole("link", { name, exact: true }).click();
+  const local = (name) =>
+    locator(".local").getByRole("link", { name, exact: true }).click();
+  const visible = (text) =>
+    p.getByText(text).filter({ visible: true }).first().waitFor();
+  const press = (k) => p.keyboard.press(k);
+  const check = async (label, scan = true) => {
+    const dim = await p.evaluate(() => [
+      innerWidth,
+      document.documentElement.scrollWidth,
+    ]);
+    assert.deepEqual(
+      dim,
+      [width, width],
+      label + " layout at " + width + ": " + dim,
+    );
+    assert.equal(await locator("h1").count(), 1);
+    if (process.env.QA_DIR && [390, 1440].includes(width)) {
+      await p.screenshot({
+        path: resolve(process.env.QA_DIR, label + "-" + width + ".png"),
+        fullPage: true,
+      });
+    }
+    if (scan && [390, 1440].includes(width)) {
+      if (!(await p.evaluate(() => !!window.axe))) await p.evaluate(axe);
+      const v = await p.evaluate(async () =>
+        (
+          await window.axe.run(document, {
+            runOnly: {
+              type: "tag",
+              values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+            },
+          })
+        ).violations.map((x) => [
+          x.id,
+          x.nodes.map((n) => [n.target, n.failureSummary]),
+        ]),
+      );
+      scans++;
+      if (v.length) violations.push([width, label, v]);
+    }
+  };
+  await p.goto(start);
+  await visible("Race centre");
+  assert.equal(
+    await locator(".brand img").evaluate((el) => el.naturalWidth),
+    384,
+  );
+  await check("home");
+  await press("Tab");
+  assert.equal(await locator(".skip:focus-visible").count(), 1);
+  await press("Enter");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "content");
+  await press("Tab");
+  assert.equal(await locator(".cta:focus-visible").count(), 1);
+  await press("Enter");
+  await visible("Lap 1 of 8");
+  await check("replay");
+  assert.equal(await locator("#replay-toggle").innerText(), "Play");
+  assert.equal(await locator("[data-car]").count(), 3);
+  await locator("#replay-lap").focus();
+  await press("ArrowRight");
+  await press("ArrowRight");
+  await visible("Lap 3 of 8");
+  await visible("Pit lane");
+  await press("ArrowRight");
+  await press("ArrowRight");
+  await visible("Caution");
+  await press("End");
+  await visible("Lap 8 of 8");
+  await locator("#replay-speed").selectOption("2");
+  await locator("#replay-toggle").focus();
+  await press("Space");
+  await visible("Lap 1 of 8");
+  await visible("Pause");
+  const car = locator('[data-car="Aster"]');
+  const pos = await car.getAttribute("transform");
+  if (width === 390 || width === 1440) {
+    await p.waitForTimeout(120);
+    assert.equal(await car.getAttribute("transform"), pos);
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await p.waitForFunction(
+      (t) =>
+        document.querySelector("[data-car=Aster]").getAttribute("transform") !==
+        t,
+      pos,
+    );
+    await visible("Lap 2 of 8");
+    await p.emulateMedia({ reducedMotion: "reduce" });
+  }
+  await press("Space");
+  await visible("Play");
+  await locator("#replay-toggle").click();
+  await visible("Pause");
+  await primary("Strategy lab");
+  await visible("Tyre wear and pit stops");
+  assert.equal(await locator("[data-car]").count(), 0);
+  await visible("Two stops save 4.0 s.");
+  await locator("#strategy-pit").focus();
+  for (let i = 0; i < 4; i++) await press("ArrowRight");
+  await visible("Both plans cost the same.");
+  await press("End");
+  await visible("One stop saves 16.0 s.");
+  await locator("#strategy-wear").press("Home");
+  await visible("One stop saves 40.0 s.");
+  await locator("summary").press("Enter");
+  await visible(/Each set starts/);
+  await check("strategy");
+  await primary("Telemetry");
+  await visible("Telemetry unavailable");
+  await check("telemetry");
+  await primary("Track record");
+  await visible("Unscored");
+  await check("record");
+  await primary("Archive");
+  await visible("Race centre");
+  await locator("#search").fill("<img src=x>");
+  await visible("No match.");
+  assert.equal(await locator("#results img").count(), 0);
+  await locator("#search").fill("great b");
+  assert.equal(await locator("#results a").count(), 1);
+  await locator("#search").focus();
+  await press("Tab");
+  await press("Enter");
+  await visible("Forecast withheld");
+  assert.equal(await p.evaluate(() => document.activeElement.tagName), "H1");
+  await check("event");
+  await locator("#event").selectOption("singapore");
+  await visible(/different event/);
+  await local("Replay");
+  await visible("Race replay unavailable");
+  assert.equal(await locator("#replay-lap").count(), 0);
+  await local("Strategy");
+  await visible("Race strategy unavailable");
+  await local("Telemetry");
+  await visible("Telemetry unavailable");
+  await local("Track record");
+  await visible("No verified score");
+  await local("Pre-race");
+  await visible("Forecast withheld");
+  await locator("#event").selectOption("bahrain");
+  await visible(/No original forecast/);
+  await p.getByRole("link", { name: /Previous race/ }).click();
+  await p.getByRole("heading", { name: "Azerbaijan", exact: true }).waitFor();
+  await p.getByRole("link", { name: /Next race/ }).click();
+  await visible(/No original forecast/);
+  await p.getByRole("link", { name: /Choose a date/ }).click();
+  await visible("Add watch day");
+  assert.equal(await locator("#watch-event").inputValue(), "bahrain");
+  await locator("#watch-date").fill("2028-02-29");
+  await locator("#watch button").press("Enter");
+  await visible(/Added 2026/);
+  await locator("#watch button").click();
+  await visible("Already on your watch list.");
+  assert.equal(await locator(".reminders li").count(), 1);
+  await check("planner");
+  const downloading = p.waitForEvent("download");
+  await locator("#save-calendar").click();
+  const download = await downloading;
+  assert.equal(download.suggestedFilename(), "raceiq-watch-days.ics");
+  const ics = readFileSync(await download.path(), "utf8");
+  assert.match(ics, /DTSTART;VALUE=DATE:20280229\r\nDTEND;VALUE=DATE:20280301/);
+  assert.match(ics, /2026 Bahrain/);
+  await locator("#season").selectOption("2025");
+  await visible(/no official dates for 2025/);
+  assert.equal(await locator("#watch-event option").count(), 1);
+  await locator(".reminders button").click();
+  await visible("Watch day removed.");
+  assert.equal(await locator("#save-calendar").isVisible(), false);
+  await primary("Archive");
+  await visible(/2025 archive/i);
+  await check("empty");
+  await locator("#season").selectOption("2012");
+  await visible(/2012 archive/i);
+  await p.goBack();
+  await visible(/2025 archive/i);
+  await p.reload();
+  await visible(/2025 archive/i);
+  await locator("#season").selectOption("2026");
+  await visible("23 race pages");
+  await p.goto(start + "#/f1/2026/16/race/pre-race");
+  await visible("Choose an archive page");
+  await check("unknown");
+  await p.getByText("Open the 2026 archive").click();
+  await visible("23 race pages");
+  await p.close();
+  console.log(
+    "PASS",
+    width,
+    "px · search, keyboard, replay, strategy, record, holds, calendar export, history and recovery",
+  );
+}
+try {
+  console.log("Chromium", browser.version());
+  for (const widths of [
+    [390, 1440],
+    [320, 768],
+    [1023, 1024],
+  ])
+    await Promise.all(widths.map(exercise));
+  const p = await browser.newPage();
+  await observe(p);
+  for (const id of ids)
+    for (const view of raceViews) {
+      await p.goto(origin + "/f1_predictions/" + pathFor(id, view));
+      await p.waitForFunction(
+        ([id, path]) =>
+          document.querySelector("#event")?.value === id &&
+          document
+            .querySelector(".local [aria-current]")
+            ?.getAttribute("href") === path,
+        [id, pathFor(id, view)],
+      );
+      assert.equal(await p.locator("h1").innerText(), title(id));
+      assert.doesNotMatch(await p.locator("main").innerText(), /\d\s*%/);
+      assert.equal(await p.locator(".rp, .driver, #strategy-plans").count(), 0);
+    }
+  console.log(
+    "PASS",
+    ids.length * raceViews.length,
+    "event routes without data or synthetic bleed",
+  );
+  for (const path of [
+    "/race/16",
+    "/f1_predictions/race/16?season=2026",
+    "/f1_predictions/race/23.html",
+    "/f1_predictions/race/24/",
+  ]) {
+    const response = await p.goto(origin + path);
+    assert.equal(response.status(), 404);
+    await p.getByText("Open the 2026 archive").click();
+    await p.locator("#search").waitFor();
+  }
+  await p.goto(origin + "/f1_predictions/?season=2024");
+  assert.equal(await p.locator("#season").inputValue(), "2024");
+  await p.goto(origin + "/f1_predictions/index.html");
+  await p.getByText("Try the replay").click();
+  await p.locator("#replay-lap").waitFor();
+  await p.reload();
+  assert.equal(await p.locator("#replay-progress").textContent(), "Lap 1 of 8");
+  await p.close();
+  console.log(
+    "PASS legacy recovery, query season and index.html over loopback",
+  );
+  if (violations.length) console.error(JSON.stringify(violations));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(violations, []);
+  console.log(
+    scans,
+    "axe scans passed · zero unexpected requests or unhandled browser errors",
+  );
+} finally {
+  server.close();
+  await browser.close();
+}

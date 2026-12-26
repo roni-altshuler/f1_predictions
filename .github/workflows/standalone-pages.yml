@@ -1,0 +1,92 @@
+name: Publish reviewed RaceIQ build
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the reviewed site to GitHub Pages
+        type: boolean
+        required: true
+        default: false
+      reviewed_sha:
+        description: Full approved main commit SHA (40 lowercase hex characters)
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: raceiq-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'roni-altshuler/f1_predictions' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      inputs.publish == true &&
+      inputs.reviewed_sha == github.sha
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Enforce exact branch and case-sensitive SHA
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$REVIEWED_SHA" = "$GITHUB_SHA"
+      - name: Check out only the standalone site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          sparse-checkout: /standalone/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          lfs: false
+          submodules: false
+      - name: Use pinned Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify the locked app and its static output
+        working-directory: standalone
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci --ignore-scripts --no-audit --no-fund
+          CHROMIUM_PATH="$(command -v google-chrome)"
+          export CHROMIUM_PATH
+          npm run check
+          sha256sum --strict --check site.sha256
+      - name: Package only the two verified static pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: standalone/dist
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: >-
+      needs.build.result == 'success' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'roni-altshuler/f1_predictions' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      inputs.publish == true &&
+      inputs.reviewed_sha == github.sha
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish this run's artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

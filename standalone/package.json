@@ -1,0 +1,29 @@
+{
+  "name": "raceiq-standalone",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "lint": "eslint src tests build.mjs serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node build.mjs",
+    "browser": "node tests/browser.mjs",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test && npm run browser",
+    "start": "node serve.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "axe-core": "4.11.1",
+    "esbuild": "0.27.3",
+    "eslint": "10.17.0",
+    "globals": "17.2.0",
+    "playwright": "1.60.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
+  }
+}
