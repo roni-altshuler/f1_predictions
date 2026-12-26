@@ -37,6 +37,7 @@ export const title = (id: Race) =>
   );
 export const raceViews = [
   "pre-race",
+  "circuit",
   "replay",
   "strategy",
   "telemetry",

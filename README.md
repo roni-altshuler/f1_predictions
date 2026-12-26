@@ -2,7 +2,7 @@
 
 # RaceIQ
 
-Explore Formula 1 race pages, plan a watch day and compare pit strategies in a standalone, offline app.
+Explore Grand Prix circuits, plan a watch day and compare pit strategies in a standalone, offline app.
 
 **Local demo · No live feed · Winner accuracy unscored**
 
@@ -23,12 +23,15 @@ Open [RaceIQ on this computer](http://127.0.0.1:4173/f1_predictions/). The local
 
 ## What the demo shows
 
-- **Archive and calendar.** Search 23 existing race-page names in the 2026 directory. Prior seasons show gaps. Choose your own watch dates and import the downloaded calendar file. Official race dates and results are excluded.
+- **Archive and calendar.** Search 23 existing race-page names in the 2026 directory. Prior seasons show gaps. Choose your own watch dates and import the downloaded calendar file. The calendar includes no official schedule or results.
+- **Circuit explorer.** In the 2026 archive, open [Belgium](http://127.0.0.1:4173/f1_predictions/#/f1/2026/belgium/race/circuit), Italy or Austria and select **Circuit**. Follow a mapped lap and compare estimated surface heights. The grid includes buildings and trees. Official sector boundaries and surveyed road heights are unavailable.
 - **Replay lab.** Follow three fictional cars through eight laps on an invented circuit. Play, pause or scrub to lap 3 for a stop and lap 5 for a caution.
 - **Strategy lab.** Adjust tyre wear and pit loss over 60 fictional laps. At 0.08 seconds of added wear per lap, a 24-second stop makes the one-stop and two-stop examples tie. The model assumes equal stints and leaves out traffic, fuel load and weather.
 - **Probabilities and telemetry.** No verified pre-race forecasts or licensed telemetry are bundled. Driver identification is off. The examples cannot establish winner accuracy.
 
 A scored forecast requires a full field of probabilities, an event and model identity, independent proof of publication before the start, and a settled winner. Each eligible race counts once. A later reconstruction cannot replace the original forecast.
+
+The [circuit methodology and sources](standalone/circuits/README.md) separate [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) geometry under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) from [Copernicus GLO-30 terrain estimates and notices](standalone/circuits/dem/NOTICE.md).
 
 ## Project scope
 

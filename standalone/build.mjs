@@ -4,10 +4,14 @@ import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
 
+import { cache } from "./circuits/import.mjs";
+cache();
 const sha = (s, encoding = "hex") =>
   createHash("sha256").update(s).digest(encoding);
 const files = [
   "app",
+  "circuit",
+  "geometry",
   "model",
   "planner",
   "calendar",
@@ -16,7 +20,8 @@ const files = [
   "replay",
   "strategy",
 ].map((n) => "src/" + n + ".ts");
-const css = ["src/style.css", "src/replay.css"];
+files.push("src/circuitCache.json");
+const css = ["src/style.css", "src/replay.css", "src/circuit.css"];
 const read = (p) => readFileSync(p, "utf8");
 const approved = [...files, ...css].sort();
 if (
@@ -82,7 +87,7 @@ RaceIQ credits mar-antaya for the original framework.
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${sha(js, "base64")}'; style-src 'sha256-${sha(style, "base64")}'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#252423">
-<meta name="description" content="Explore RaceIQ’s independent Formula 1 archive, plan watch days and try a fictional lap replay and tyre strategy example. No live timing or verified predictions.">
+<meta name="description" content="Explore Grand Prix layouts and elevation, plan watch days and try a fictional lap replay and tyre strategy example. No live timing or verified predictions.">
 <title>RaceIQ | Race centre</title><link rel="icon" href="data:,">
 <style>${style}</style></head>
 <body><a class="skip" href="#content">Skip to content</a>
@@ -101,7 +106,7 @@ if (readdirSync("dist").some((n) => !Object.hasOwn(outputs, n)))
 for (const [file, body] of Object.entries(outputs)) {
   const bytes = Buffer.byteLength(body);
   const gzip = gzipSync(body, { level: 9 }).length;
-  if (bytes > 80000 || gzip > 35000) throw Error("Page exceeds budget");
+  if (bytes > 90000 || gzip > 46000) throw Error("Page exceeds budget");
   writeFileSync("dist/" + file, body);
   console.log(file, bytes, "bytes", gzip, "gzip bytes", sha(body));
 }
