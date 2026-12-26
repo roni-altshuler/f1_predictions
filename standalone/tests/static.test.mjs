@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
+import db from "../src/weekends.json" with { type: "json" };
 import { serve } from "../serve.mjs";
 test("release directory contains only self-contained pages with matching CSP pins", () => {
   assert.deepEqual(readdirSync("dist").sort(), ["404.html", "index.html"]);
@@ -23,10 +24,13 @@ test("release directory contains only self-contained pages with matching CSP pin
         html,
       ),
     );
-    // Manual attribution and licence links only. All resource loads are still forbidden.
+    // Manual attribution, licence and evidence links only. All resource loads are still forbidden.
     assert.deepEqual(
       [...html.matchAll(/https?:\/\/[^"\s]+/g)].map((m) => m[0]).sort(),
       [
+        ...db.meetings.flatMap((m) =>
+          Object.values(m.sources).map((s) => s.url),
+        ),
         "https://www.openstreetmap.org/copyright",
         "https://www.openstreetmap.org/relation/",
         "https://opendatacommons.org/licenses/odbl/1-0/",
@@ -34,6 +38,13 @@ test("release directory contains only self-contained pages with matching CSP pin
       ].sort(),
     );
     assert(!html.includes("generatedAt"));
+    assert.doesNotMatch(
+      html,
+      /Aster|Rook|fictional|raceiq-watch-data|demo\/replay|demo\/strategy|normalizeFastF1|rightsReviewed|session_key|Sector1Time/i,
+    );
+    assert(html.includes("Formula One Licensing B.V."));
+    assert.match(html, /George Russell/);
+    assert.match(html, /Kimi Antonelli/);
     assert(
       html.includes(
         "data:image/png;base64," +

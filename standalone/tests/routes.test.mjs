@@ -62,14 +62,7 @@ test("all archive seasons and section links resolve without inventing event hist
     years,
     Array.from({ length: 15 }, (_, i) => 2026 - i),
   );
-  assert.deepEqual(sections, [
-    "history",
-    "calendar",
-    "demo/replay",
-    "demo/strategy",
-    "telemetry",
-    "record",
-  ]);
+  assert.deepEqual(sections, ["history", "calendar", "telemetry", "record"]);
   assert.deepEqual(readRoute(""), historyRoute(2026));
   for (const year of years) {
     assert.deepEqual(readRoute("", `?season=${year}`), historyRoute(year));
@@ -86,6 +79,7 @@ test("all archive seasons and section links resolve without inventing event hist
 test("every race view and watch link is scoped to its own archive year", () => {
   assert.deepEqual(ids, races);
   assert.deepEqual(raceViews, [
+    "results",
     "pre-race",
     "circuit",
     "replay",
@@ -121,7 +115,8 @@ test("malformed links stay unknown until the visitor chooses a valid destination
     "#/f1/2026/calendar/unknown",
     "#/f1/2026/16/race/pre-race",
     "#/f1/2026/italy/sprint/replay",
-    "#/f1/2026/italy/race/results",
+    "#/f1/2025/italy/race/results",
+    "#/f1/2026/italy/race/results/2025",
     "#/f1/2026/italy/race/pre-race/",
     "#/f1/2026/../history",
     "#/f1/2026/%zz",

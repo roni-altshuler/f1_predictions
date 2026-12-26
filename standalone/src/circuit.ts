@@ -44,14 +44,28 @@ function projection(course: Course) {
     y: 181 + (y - cy) * scale,
   });
 }
-function mapDrawing(c: Entry, course: Course) {
+function routePoints(course: Course) {
   const project = projection(course);
-  const path = course.points
+  return course.points
     .map((p) => {
       const { x, y } = project(p);
       return x.toFixed(2) + "," + y.toFixed(2);
     })
     .join(" ");
+}
+
+export const mapCredit = () =>
+  link(osm, credit) + " · " + link(odbl, "ODbL 1.0");
+export function thumbnail(year: number, event: Race, layout: string) {
+  const c = findCircuit(year, event, layout);
+  return c
+    ? `<svg aria-hidden="true" viewBox="0 0 420 360"><polyline points="${routePoints(measure(decode(c.line)))}" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="10"/></svg>`
+    : "";
+}
+
+function mapDrawing(c: Entry, course: Course) {
+  const project = projection(course);
+  const path = routePoints(course);
   const start = project(course.points[0]);
   const pins = c.marks
     .map(({ metre }, i) => {
@@ -106,7 +120,7 @@ function profile(c: Entry) {
 function sources(c: Entry, course: Course) {
   return `<details class="course-notes"><summary>Map sources, method and licences</summary>
  <p>${c.name} · ${c.layout}. ${link("https://www.openstreetmap.org/relation/" + c.relation, "OSM relation " + c.relation)} at ${c.asOf} 00:00 UTC. This community centreline measures about ${Math.round(course.total)} m horizontally. Distances scale to the documented lap length from the mapped start. The loop ends back at that point, which need not be the timing line. Pins mark the midpoints of mapped sections. They do not locate corner apexes.</p>
- <p>${link(osm, credit)} · ${link(odbl, "ODbL 1.0")} · <a id="geometry-download" download="${c.layout}.geojson">Save route geometry</a>. Keep attribution and licence when sharing. See the project’s circuit manifest for provenance and specification sources.</p>
+ <p>${mapCredit()} · <a id="geometry-download" download="${c.layout}.geojson">Save route geometry</a>. Keep attribution and licence when sharing. See the project’s circuit manifest for provenance and specification sources.</p>
  <p>Copernicus GLO-30 is a surface model from earlier satellite acquisitions. Trees, buildings and bridges can distort the profile. We interpolate the grid at roughly 25 m intervals, smooth around the loop with a 40 m Gaussian standard deviation, then sum positive rises. Heights use EGM2008. Testing 20, 40 and 80 m smoothing gives ${c.sensitivity[0]}–${c.sensitivity[1]} m of gain. The range describes sensitivity to smoothing. It is not a confidence interval.</p>
  <p>Terrain profile produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
  <p>The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. No endorsement is implied. Redistribution must preserve the notices and pass on the ${link(licence, "Copernicus licence")} obligations.</p>
@@ -128,7 +142,7 @@ export function circuit(year: number, event: Race) {
  <div class="map-spec">${km(c.metres)} <span>${c.turns} turns</span> Clockwise ↻</div></div>
  ${mapDrawing(c, course)}
  <div class="map-reading" aria-hidden="true"></div>
- <div class="map-credit">${link(osm, credit)} · ${link(odbl, "ODbL 1.0")}</div>
+ <div class="map-credit">${mapCredit()}</div>
  </div>
  <div class="profile-block">
  <span class="kicker">Terrain estimate · Copernicus GLO-30</span>
