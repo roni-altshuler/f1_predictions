@@ -105,58 +105,65 @@ async function exercise(width) {
   await press("Tab");
   assert.equal(await locator(".cta:focus-visible").count(), 1);
   await press("Enter");
-  await visible("Lap 1 of 8");
-  await check("replay");
-  assert.equal(await locator("#replay-toggle").innerText(), "Play");
-  assert.equal(await locator("[data-car]").count(), 3);
-  await locator("#replay-lap").focus();
-  await press("ArrowRight");
-  await press("ArrowRight");
-  await visible("Lap 3 of 8");
-  await visible("Pit lane");
-  await press("ArrowRight");
-  await press("ArrowRight");
-  await visible("Caution");
+  await visible("Race podium");
+  assert.equal(await locator("h1").innerText(), "Austria");
+  assert.deepEqual(await locator(".podium strong").allTextContents(), [
+    "George Russell",
+    "Max Verstappen",
+    "Kimi Antonelli",
+  ]);
+  assert.equal(await locator("#schedule time").count(), 5);
+  await visible("1:06.113");
+  await visible("1:10.374");
+  await visible(/28 Jun · 15:00/);
+  assert.equal(await locator(".comparison").count(), 0);
+  await check("austria-results");
+  await locator("#clock").focus();
   await press("End");
-  await visible("Lap 8 of 8");
-  await locator("#replay-speed").selectOption("2");
-  await locator("#replay-toggle").focus();
-  await press("Space");
-  await visible("Lap 1 of 8");
-  await visible("Pause");
-  const car = locator('[data-car="Aster"]');
-  const pos = await car.getAttribute("transform");
-  if (width === 390 || width === 1440) {
-    await p.waitForTimeout(120);
-    assert.equal(await car.getAttribute("transform"), pos);
-    await p.emulateMedia({ reducedMotion: "no-preference" });
-    await p.waitForFunction(
-      (t) =>
-        document.querySelector("[data-car=Aster]").getAttribute("transform") !==
-        t,
-      pos,
-    );
-    await visible("Lap 2 of 8");
-    await p.emulateMedia({ reducedMotion: "reduce" });
-  }
-  await press("Space");
-  await visible("Play");
-  await locator("#replay-toggle").click();
-  await visible("Pause");
-  await primary("Strategy lab");
-  await visible("Tyre wear and pit stops");
-  assert.equal(await locator("[data-car]").count(), 0);
-  await visible("Two stops save 4.0 s.");
-  await locator("#strategy-pit").focus();
-  for (let i = 0; i < 4; i++) await press("ArrowRight");
-  await visible("Both plans cost the same.");
-  await press("End");
-  await visible("One stop saves 16.0 s.");
-  await locator("#strategy-wear").press("Home");
-  await visible("One stop saves 40.0 s.");
-  await locator("summary").press("Enter");
-  await visible(/Each set starts/);
-  await check("strategy");
+  await press("Enter");
+  await visible(/28 Jun · 13:00/);
+  await locator(".evidence summary").press("Enter");
+  assert.equal(await locator(".evidence a").count(), 5);
+  await check("austria-utc");
+  await locator("#event").selectOption("italy");
+  await visible("Pierre Gasly");
+  await visible("1:21.786");
+  await visible("1:23.504");
+  assert.deepEqual(await locator(".podium strong").allTextContents(), [
+    "Kimi Antonelli",
+    "George Russell",
+    "Max Verstappen",
+  ]);
+  assert.equal(await locator("#clock").inputValue(), "Europe/Rome");
+  await visible(/6 Sept? · 15:00/);
+  await visible("P3 → P1");
+  await check("italy-results");
+  await locator(".comparison a").click();
+  await visible("1:06.113");
+  await p.goBack();
+  await visible("1:21.786");
+  await locator(".recap aside a").click();
+  await visible("Monza");
+  await local("Pre-race");
+  await visible("Forecast withheld");
+  assert.doesNotMatch(
+    await locator("main").innerText(),
+    /Russell|Gasly|Verstappen|Antonelli/,
+  );
+  await local("Results");
+  await visible("Race podium");
+  await locator("#event").selectOption("belgium");
+  await visible("Results unavailable");
+  assert.equal(await locator(".podium, #schedule, .outline").count(), 0);
+  await check("missing-results");
+  await primary("Calendar");
+  await locator(".season-dates summary").first().press("Enter");
+  await visible(/26 Jun · 13:30/);
+  await check("calendar-sessions");
+  await locator(".season-dates a").first().click();
+  await visible("Race podium");
+  await local("Strategy");
+  await visible("Pirelli race report");
   await primary("Telemetry");
   await visible("Telemetry unavailable");
   await check("telemetry");
@@ -329,7 +336,7 @@ async function exercise(width) {
   console.log(
     "PASS",
     width,
-    "px · circuits, search, keyboard, replay, strategy, record, holds, calendar export, history and recovery",
+    "px · real results, programme, circuits, search, keyboard, record, holds, calendar export, history and recovery",
   );
 }
 try {
@@ -370,6 +377,17 @@ try {
         await p.locator("#course-map").count(),
         view === "circuit" && findCircuit(2026, id) ? 1 : 0,
       );
+      const reviewed = view === "results" && ["austria", "italy"].includes(id);
+      assert.equal(await p.locator(".podium li").count(), reviewed ? 3 : 0);
+      assert.equal(await p.locator("#schedule time").count(), reviewed ? 5 : 0);
+      if (
+        !reviewed &&
+        !(view === "strategy" && ["austria", "italy"].includes(id))
+      )
+        assert.doesNotMatch(
+          await p.locator("main").innerText(),
+          /Russell|Verstappen|Antonelli|Gasly/,
+        );
       assert.doesNotMatch(await p.locator("main").innerText(), /\d\s*%/);
       assert.equal(await p.locator(".rp, .driver, #strategy-plans").count(), 0);
     }
@@ -392,10 +410,18 @@ try {
   await p.goto(origin + "/f1_predictions/?season=2024");
   assert.equal(await p.locator("#season").inputValue(), "2024");
   await p.goto(origin + "/f1_predictions/index.html");
-  await p.getByText("Try the replay").click();
-  await p.locator("#replay-lap").waitFor();
+  await p.getByRole("link", { name: "View results for Italy" }).click();
+  await p.locator(".podium").waitFor();
   await p.reload();
-  assert.equal(await p.locator("#replay-progress").textContent(), "Lap 1 of 8");
+  assert.equal(
+    await p.locator(".podium strong").first().innerText(),
+    "Kimi Antonelli",
+  );
+  for (const action of ["replay", "strategy"]) {
+    await p.goto(origin + "/#/f1/2026/demo/" + action);
+    await p.getByText("Choose an archive page").waitFor();
+    assert.equal(await p.locator("[data-car],#strategy-plans").count(), 0);
+  }
   await p.close();
   console.log(
     "PASS legacy recovery, query season and index.html over loopback",

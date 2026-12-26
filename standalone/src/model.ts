@@ -36,6 +36,7 @@ export const title = (id: Race) =>
     (_, sep, ch) => (sep ? " " : "") + ch.toUpperCase(),
   );
 export const raceViews = [
+  "results",
   "pre-race",
   "circuit",
   "replay",
@@ -44,14 +45,7 @@ export const raceViews = [
   "record",
 ] as const;
 export type View = (typeof raceViews)[number];
-export const sections = [
-  "history",
-  "calendar",
-  "demo/replay",
-  "demo/strategy",
-  "telemetry",
-  "record",
-] as const;
+export const sections = ["history", "calendar", "telemetry", "record"] as const;
 export type Section = (typeof sections)[number];
 export function pathFor(id: Race, view: View) {
   return `#/f1/${archiveYear}/${id}/race/${view}`;

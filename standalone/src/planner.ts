@@ -9,7 +9,7 @@ import { ids, title, archiveYear, type Race } from "./model.ts";
 const plan: Reminder[] = [];
 export function planner(year: number, selected?: Race) {
   return `<span class="kicker">Personal calendar</span><h2>Plan a watch day</h2>
- <p>This edition has no official dates for ${year}. Pick your own day to revisit a race. Import the downloaded file into your calendar to add all-day entries. No alarm is set.</p>
+ <p>${year === archiveYear ? "Watch dates are personal reminders." : "This edition has no official dates for " + year + "."} Pick your own day to revisit a race. Import the downloaded file into your calendar to add all-day entries. No alarm is set.</p>
  <form id="watch" class="plan">
  <label>Archive page<select id="watch-event"><option value="">${year} season</option>${year === archiveYear ? ids.map((id) => `<option value="${id}" ${id === selected ? "selected" : ""}>${title(id)}</option>`).join("") : ""}</select></label>
  <label>Your watch date<input required id="watch-date" type="date" min="1900-01-01" max="9998-12-31"></label>

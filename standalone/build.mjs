@@ -5,7 +5,9 @@ import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
 
 import { cache } from "./circuits/import.mjs";
+import { checkWeekends } from "./weekends/check.mjs";
 cache();
+checkWeekends();
 const sha = (s, encoding = "hex") =>
   createHash("sha256").update(s).digest(encoding);
 const files = [
@@ -15,15 +17,20 @@ const files = [
   "model",
   "planner",
   "calendar",
-  "motionGuard",
   "trackRecord",
-  "replay",
-  "strategy",
+  "weekends",
 ].map((n) => "src/" + n + ".ts");
-files.push("src/circuitCache.json");
-const css = ["src/style.css", "src/replay.css", "src/circuit.css"];
+files.push("src/circuitCache.json", "src/weekends.json");
+const css = ["src/style.css", "src/weekends.css", "src/circuit.css"];
 const read = (p) => readFileSync(p, "utf8");
-const approved = [...files, ...css].sort();
+// Prototype sources remain testable, but are not eligible for bundling.
+const inactive = [
+  "src/replay.ts",
+  "src/replay.css",
+  "src/strategy.ts",
+  "src/motionGuard.ts",
+];
+const approved = [...files, ...css, ...inactive].sort();
 if (
   JSON.stringify(
     readdirSync("src")
@@ -87,14 +94,14 @@ RaceIQ credits mar-antaya for the original framework.
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${sha(js, "base64")}'; style-src 'sha256-${sha(style, "base64")}'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#252423">
-<meta name="description" content="Explore Grand Prix layouts and elevation, plan watch days and try a fictional lap replay and tyre strategy example. No live timing or verified predictions.">
+<meta name="description" content="Explore 2026 Austrian and Italian Grand Prix podiums, lap highlights, scheduled sessions and circuit maps. No live timing or verified predictions.">
 <title>RaceIQ | Race centre</title><link rel="icon" href="data:,">
 <style>${style}</style></head>
 <body><a class="skip" href="#content">Skip to content</a>
 <header><div class="frame brandbar"><a class="brand" href="#/f1/2026/history"><img width="44" height="44" alt="" src="data:image/png;base64,${logo.toString("base64")}">Race<span>IQ</span></a><span class="category">Formula 1</span><span class="tag">Offline edition</span></div></header>
 <nav id="primary" class="frame" aria-label="Main"></nav>
-<main id="content" class="frame" tabindex="-1"><noscript>RaceIQ needs JavaScript to display the archive. This edition is offline and includes no race results or forecasts.</noscript></main>
-<footer class="frame">Independent project by Roni Altshuler. Unaffiliated with Formula 1, the FIA or any team. <span>Live timing off</span></footer>
+<main id="content" class="frame" tabindex="-1"><noscript>RaceIQ needs JavaScript to display the archive. This offline edition includes selected 2026 results and no live timing or forecasts.</noscript></main>
+<footer class="frame">This unofficial site by Roni Altshuler is independent of the Formula 1 companies, the FIA and all teams. Formula 1, Grand Prix and related marks are trademarks of Formula One Licensing B.V. <span>Live timing off</span></footer>
 <script>${js}</script></body></html>\n`;
 mkdirSync("dist", { recursive: true });
 const outputs = {

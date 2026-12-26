@@ -2,11 +2,11 @@
 
 # RaceIQ
 
-Explore Grand Prix circuits, plan a watch day and compare pit strategies in your browser.
+Explore Grand Prix weekends, race results and circuit profiles in your browser.
 
 **[Open RaceIQ](https://f1-predictions-rust.vercel.app/)**
 
-The standalone site is live. Once loaded, it works offline. There is no live timing feed or verified winner forecast.
+The live site includes the Monza and Spielberg circuit explorer. This revision adds two 2026 race summaries. There is no live timing feed or verified winner forecast.
 
 [Run locally](#run-locally) · [Explore the app](#explore-the-app) · [Source and release checks](standalone/README.md)
 
@@ -25,11 +25,12 @@ Open `http://127.0.0.1:4173/f1_predictions/` on this computer. The local server 
 
 ## Explore the app
 
-- **Archive and calendar.** Search 23 existing race-page names in the 2026 directory. Prior seasons show gaps. Choose your own watch dates and import the downloaded calendar file. The calendar includes no official schedule or results.
+- **2026 race weekends.** Select **View results** for Austria or Italy. Compare the podium, constructors, pole lap, fastest race lap and tyre decisions. Italy also compares the three drivers’ finishes with Spielberg. These two events cannot establish a trend. [Sources, checks and scope](standalone/weekends/README.md)
+- **Calendar.** View ten scheduled starts. Switch between local circuit time and UTC on the results page. Personal watch dates are separate and can be downloaded as a calendar file.
+- **Archive.** Search 23 existing page names, independent of the official calendar. Only the two reviewed events have results. Earlier seasons show gaps.
 - **Circuit explorer.** In the 2026 archive, open **Italy** or **Austria**, then select **Circuit**. Follow a mapped lap and compare estimated surface heights. The grid includes buildings and trees. Belgium’s layout, surface profile and download are temporarily unavailable pending rights clarification. Official sector boundaries and surveyed road heights are unavailable.
-- **Replay lab.** Follow three fictional cars through eight laps on an invented circuit. Play, pause or scrub to lap 3 for a stop and lap 5 for a caution.
-- **Strategy lab.** Adjust tyre wear and pit loss over 60 fictional laps. At 0.08 seconds of added wear per lap, a 24-second stop makes the one-stop and two-stop examples tie. The model assumes equal stints and leaves out traffic, fuel load and weather.
-- **Probabilities and telemetry.** No verified pre-race forecasts or licensed telemetry are bundled. Driver identification is off. Winner accuracy remains unscored.
+- **Timing and telemetry.** Full classifications, sector splits, lap histories, race replays and telemetry remain unavailable. The local file adapter is outside the website. The archive shows only documented races and drivers in its results.
+- **Predictions.** No pre-race forecasts qualify for scoring. Winner accuracy remains unscored.
 
 A scored forecast requires a full field of probabilities, an event and model identity, independent proof of publication before the start, and a settled winner. Each eligible race counts once. A later reconstruction cannot replace the original forecast.
 
@@ -37,6 +38,6 @@ The [circuit methodology and sources](standalone/circuits/README.md) separate [�
 
 ## Project scope
 
-The [standalone app](standalone/) uses RaceIQ’s calendar, reduced-motion and track-record code. The older [website](website/), [Python sources](src/) and [model card](MODEL_CARD.md) remain for historical reference. Their data and publishing jobs are outside the standalone build. The [legacy workflows](archive/workflows/) are preserved as inactive files.
+The [standalone app](standalone/) uses RaceIQ’s calendar and track-record code. The older [website](website/), [Python sources](src/) and [model card](MODEL_CARD.md) remain for historical reference. Their data and publishing jobs are outside the standalone build. The [legacy workflows](archive/workflows/) are preserved as inactive files.
 
 Created by Roni Altshuler with credit to [mar-antaya’s original framework](https://github.com/mar-antaya/2025_f1_predictions). See the [source licence](LICENSE) and [standalone notices](standalone/LICENSE). Third-party data and media remain subject to their owners’ terms. This independent project is unaffiliated with Formula 1, the FIA or any team.

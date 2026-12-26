@@ -8,7 +8,7 @@
   },
   "scripts": {
     "circuits": "node circuits/import.mjs --write",
-    "lint": "eslint src tests circuits/import.mjs build.mjs serve.mjs",
+    "lint": "eslint src tests weekends/*.mjs circuits/import.mjs build.mjs serve.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "build": "node build.mjs",
