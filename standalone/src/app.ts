@@ -7,6 +7,7 @@ import {
   raceViews,
   sections,
   readRoute,
+  calendarFor,
   pathFor,
   pageFor,
   coverage,
@@ -117,7 +118,7 @@ function eventPage(id: Race, view: View) {
     key
       ? `<a href="${pathFor(key, view)}" aria-label="${name} race in alphabetical order">${icon}</a>`
       : `<span aria-hidden="true">${icon}</span>`;
-  const heading = `<div class="${view === "circuit" ? "course-head" : "event-head"}"><div class="toolbar">${seasonPicker(archiveYear)}
+  const heading = `<div class="course-head"><div class="toolbar">${seasonPicker(archiveYear)}
  <label class="pick">Race page · A–Z<select id="event">${ids.map((key) => `<option value="${key}" ${key === id ? "selected" : ""}>${title(key)}</option>`).join("")}</select></label>
  <div class="steps">${step(ids[i - 1], "Previous", "‹")}${step(ids[i + 1], "Next", "›")}</div></div>
  <div class="race-head"><span class="kicker">2026 archive / Race page</span><h1>${title(id)}</h1></div></div>
@@ -141,7 +142,7 @@ function eventPage(id: Race, view: View) {
         "Personal calendar",
         "Revisit " + title(id),
         "Choose a personal date to watch this race.",
-        arrow(pageFor(archiveYear, "calendar") + "/" + id, "Choose a date"),
+        arrow(calendarFor(id, view), "Choose a date"),
         true,
       ) + arrow(pageFor(archiveYear), "All race pages"),
     )
@@ -150,20 +151,33 @@ function eventPage(id: Race, view: View) {
 function telemetry() {
   return `<span class="kicker">Data coverage</span><h2>Telemetry unavailable</h2><p>No licensed, synchronized speed, gear, brake or throttle traces are included. Sector times alone cannot establish who was driving.</p><p>Driver identification is off.</p>`;
 }
-function sectionPage(year: number, section: Section, selected?: Race) {
+function sectionPage(
+  year: number,
+  section: Section,
+  selected?: Race,
+  returnView?: View,
+) {
   if (section === "history") return home(year);
   const header = heading(`Formula 1 / ${year} archive`, labels[section]);
   const back = arrow(pageFor(year), `Return to ${year} archive`);
   switch (section) {
-    case "calendar":
-      return (
-        header +
-        programme(year) +
-        grid(
-          planner(year, selected),
-          `<section class="card">${seasonPicker(year)}${back}</section>`,
-        )
-      );
+    case "calendar": {
+      const season = `<section class="card">${seasonPicker(year)}${back}</section>`;
+      if (selected) {
+        const view =
+          returnView ?? (weekend(year, selected) ? "results" : "pre-race");
+        return (
+          heading(`${year} archive`, title(selected) + " calendar") +
+          `<div class="weekend-links">
+            <a class="arrow" href="${pathFor(selected, view)}"><span aria-hidden="true">←</span>Back to ${title(selected)} · ${raceLabels[view]}</a>
+            ${arrow(pageFor(year, "calendar"), "Full calendar")}
+          </div>
+          <div class="grid"><div>${programme(year, selected)}${season}</div>
+          <aside class="card watch-panel">${planner(year, selected)}</aside></div>`
+        );
+      }
+      return header + programme(year) + grid(planner(year), season);
+    }
     case "telemetry":
       return (
         header +
@@ -190,11 +204,12 @@ function render(focus = false) {
     ? { kind: "unknown" as const }
     : readRoute(location.hash, location.search);
   const year = route.kind === "unknown" ? archiveYear : route.year;
-  const current =
-    route.kind === "section"
-      ? route.section
-      : route.kind === "event"
-        ? "history"
+  const current = route.kind === "section" ? route.section : undefined;
+  const calendar =
+    route.kind === "event"
+      ? calendarFor(route.id, route.view)
+      : route.kind === "section" && route.selected
+        ? calendarFor(route.selected, route.returnView)
         : undefined;
   const base = document.body.dataset.recovery
     ? location.protocol === "file:"
@@ -202,9 +217,10 @@ function render(focus = false) {
       : "/f1_predictions/"
     : "";
   nav.innerHTML = sections
+    .filter((s) => !calendar || s === "history" || s === "calendar")
     .map(
       (s) =>
-        `<a href="${base + pageFor(year, s)}" ${s === current ? 'aria-current="page"' : ""}>${labels[s]}</a>`,
+        `<a href="${calendar && s === "calendar" ? calendar : base + pageFor(year, s)}" ${s === current ? 'aria-current="page"' : ""}>${labels[s]}</a>`,
     )
     .join("");
   document.querySelector<HTMLAnchorElement>(".brand")!.href =
@@ -220,7 +236,12 @@ function render(focus = false) {
       location.hash = pathFor(picker.value as Race, route.view);
     };
   } else {
-    main.innerHTML = sectionPage(year, route.section, route.selected);
+    main.innerHTML = sectionPage(
+      year,
+      route.section,
+      route.selected,
+      route.returnView,
+    );
     if (route.section === "calendar") mountPlanner(year);
     const query = document.querySelector<HTMLInputElement>("#search");
     if (query)

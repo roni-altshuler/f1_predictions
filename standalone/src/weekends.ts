@@ -46,7 +46,7 @@ const sessions = {
   qualifying: "Qualifying",
   race: "Race",
 };
-export function timetable(m: Meeting, zone: string) {
+export function timetable(m: Meeting, zone: string, scoped = false) {
   const fmt = new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
@@ -56,7 +56,15 @@ export function timetable(m: Meeting, zone: string) {
   return Object.entries(sessions)
     .map(([key, label]) => {
       const t = m.starts[key as keyof typeof sessions];
-      return `<li><b>${label}</b><time datetime="${t}">${date(t, zone)} · ${fmt.format(new Date(t))}</time></li>`;
+      const time = `<time datetime="${t}">${date(t, zone)} · ${fmt.format(new Date(t))}</time>`;
+      if (!scoped) return `<li><b>${label}</b>${time}</li>`;
+      const fact =
+        key === "race"
+          ? `Winner · ${drivers[m.podium[0]]}`
+          : key === "qualifying"
+            ? `Pole · ${drivers[m.pole.driver]} · ${lapTime(m.pole.ms)}`
+            : "Schedule only. Practice results unavailable.";
+      return `<details name="session"><summary>${label} ${time}</summary><p>${fact}</p></details>`;
     })
     .join("");
 }
@@ -67,7 +75,13 @@ const labels = {
   team: "Team lap times",
   revision: "Wikipedia contributors · fastest lap, lap number and round",
 };
-export function programme(year: number) {
+export function programme(year: number, selected?: Race) {
+  if (selected) {
+    const m = weekend(year, selected);
+    if (!m)
+      return '<p class="notice">Session times unavailable for this weekend. Personal dates are reminders only.</p>';
+    return `<section class="card season-dates"><span class="kicker">${m.venue}</span><h2>Scheduled sessions</h2><p class="sub">Local circuit times (CEST). Actual starts may differ.</p>${timetable(m, m.zone, true)}<a class="arrow" href="${pathFor(selected, "results")}">Results, UTC times and sources →</a></section>`;
+  }
   const meetings = snapshot.meetings.filter((m) => m.season === year);
   if (!meetings.length) return "";
   return `<section class="card season-dates"><h2>Scheduled sessions</h2><p class="sub">Two race weekends · local circuit times (CEST). Actual starts may differ.</p>${meetings.map((m) => `<details><summary>${title(m.event as Race)} · ${date(m.starts.race, m.zone)}</summary><ul class="times">${timetable(m, m.zone)}</ul><a href="${pathFor(m.event as Race, "results")}">Results and UTC times →</a></details>`).join("")}</section>`;

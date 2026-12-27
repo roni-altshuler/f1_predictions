@@ -53,9 +53,19 @@ export function pathFor(id: Race, view: View) {
 export function pageFor(year: number, section: Section = "history") {
   return `#/f1/${year}/${section}`;
 }
+export function calendarFor(id: Race, view?: View) {
+  const watch = `${pageFor(archiveYear, "calendar")}/${id}`;
+  return view ? `${watch}/${view}` : watch;
+}
 export type Route =
   | { kind: "unknown" }
-  | { kind: "section"; year: number; section: Section; selected?: Race }
+  | {
+      kind: "section";
+      year: number;
+      section: Section;
+      selected?: Race;
+      returnView?: View;
+    }
   | { kind: "event"; year: number; view: View; id: Race };
 export function readRoute(hash: string, search = ""): Route {
   if (!hash && !search)
@@ -69,16 +79,25 @@ export function readRoute(hash: string, search = ""): Route {
         return { kind: "section", year, section };
   }
   for (const id of ids) {
-    if (hash === pageFor(archiveYear, "calendar") + "/" + id)
+    if (hash === calendarFor(id))
       return {
         kind: "section",
         year: archiveYear,
         section: "calendar",
         selected: id,
       };
-    for (const view of raceViews)
+    for (const view of raceViews) {
       if (hash === pathFor(id, view))
         return { kind: "event", year: archiveYear, id, view };
+      if (hash === calendarFor(id, view))
+        return {
+          kind: "section",
+          year: archiveYear,
+          section: "calendar",
+          selected: id,
+          returnView: view,
+        };
+    }
   }
   return { kind: "unknown" };
 }
