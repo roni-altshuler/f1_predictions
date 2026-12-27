@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { findCircuit } from "../src/circuit.ts";
 import { decode } from "../src/geometry.ts";
 import { serve } from "../serve.mjs";
-import { ids, pathFor, raceViews, title } from "../src/model.ts";
+import { calendarFor, ids, pathFor, raceViews, title } from "../src/model.ts";
 const { server, origin } = await serve();
 const executablePath =
   process.env.CHROMIUM_PATH ??
@@ -118,6 +118,36 @@ async function exercise(width) {
   await visible(/28 Jun · 15:00/);
   assert.equal(await locator(".comparison").count(), 0);
   await check("austria-results");
+  await primary("Calendar");
+  await visible("Austria calendar");
+  const back = p.getByRole("link", { name: /Back to Austria · Results/ });
+  assert.equal(new URL(p.url()).hash, calendarFor("austria", "results"));
+  assert.equal(await locator("h1:focus").count(), 1);
+  assert.deepEqual(await locator("nav [aria-current]").allTextContents(), [
+    "Calendar",
+  ]);
+  assert.equal(await locator("#watch-event").inputValue(), "austria");
+  await p.reload();
+  await back.waitFor();
+  const sessions = locator(".season-dates summary");
+  assert.equal(await sessions.count(), 5);
+  await visible(/26 Jun · 13:30/);
+  await sessions.first().press("Enter");
+  await visible(/Practice results unavailable/);
+  await sessions.nth(3).press("Space");
+  await visible(/Pole · .*1:06.113/);
+  assert.equal(await locator(".season-dates details[open]").count(), 1);
+  await check("weekend");
+  await sessions.last().press("Enter");
+  await visible("Winner · George Russell");
+  await back.press("Enter");
+  await visible("Race podium");
+  assert.equal(await locator("h1:focus").innerText(), "Austria");
+  await p.goBack();
+  await visible("Austria calendar");
+  await p.goForward();
+  await visible("Race podium");
+  assert.equal(new URL(p.url()).hash, pathFor("austria", "results"));
   await locator("#clock").focus();
   await press("End");
   await press("Enter");
@@ -144,6 +174,15 @@ async function exercise(width) {
   await visible("1:21.786");
   await locator(".recap aside a").click();
   await visible("Monza");
+  await primary("Calendar");
+  await visible("Italy calendar");
+  await visible(/6 Sept? · 15:00/);
+  assert.equal(await locator("#watch-event").inputValue(), "italy");
+  await sessions.last().press("Enter");
+  await visible("Winner · Kimi Antonelli");
+  await p.getByRole("link", { name: /Back to Italy · Circuit/ }).click();
+  await visible("Monza");
+  assert.equal(new URL(p.url()).hash, pathFor("italy", "circuit"));
   await local("Pre-race");
   await visible("Forecast withheld");
   assert.doesNotMatch(
@@ -157,6 +196,10 @@ async function exercise(width) {
   assert.equal(await locator(".podium, #schedule, .outline").count(), 0);
   await check("missing-results");
   await primary("Calendar");
+  await visible(/Session times unavailable/);
+  assert.equal(await locator(".season-dates,#course-map").count(), 0);
+  assert.equal(await locator("#watch-event").inputValue(), "belgium");
+  await p.getByRole("link", { name: /Full calendar/ }).click();
   await locator(".season-dates summary").first().press("Enter");
   await visible(/26 Jun · 13:30/);
   await check("calendar-sessions");
@@ -164,6 +207,11 @@ async function exercise(width) {
   await visible("Race podium");
   await local("Strategy");
   await visible("Pirelli race report");
+  await local("Telemetry");
+  await visible("Telemetry unavailable");
+  assert.equal(new URL(p.url()).hash, pathFor("austria", "telemetry"));
+  await primary("Archive");
+  await visible("Race centre");
   await primary("Telemetry");
   await visible("Telemetry unavailable");
   await check("telemetry");
@@ -296,6 +344,12 @@ async function exercise(width) {
   await p.getByRole("link", { name: /Choose a date/ }).click();
   await visible("Add watch day");
   assert.equal(await locator("#watch-event").inputValue(), "bahrain");
+  assert.equal(new URL(p.url()).hash, calendarFor("bahrain", "pre-race"));
+  assert.equal(
+    await locator(".weekend-links a").first().getAttribute("href"),
+    pathFor("bahrain", "pre-race"),
+  );
+  assert.equal(await locator(".season-dates").count(), 0);
   await locator("#watch-date").fill("2028-02-29");
   await locator("#watch button").press("Enter");
   await visible(/Added 2026/);
@@ -361,6 +415,15 @@ try {
         [id, pathFor(id, view)],
       );
       assert.equal(await p.locator("h1").innerText(), title(id));
+      assert.equal(await p.locator("nav [aria-current]").count(), 1);
+      assert.deepEqual(await p.locator("#primary a").allTextContents(), [
+        "Archive",
+        "Calendar",
+      ]);
+      assert.equal(
+        await p.locator("#primary a").nth(1).getAttribute("href"),
+        calendarFor(id, view),
+      );
       if (view === "circuit" && id === "belgium") {
         assert.match(
           await p.locator("main").innerText(),

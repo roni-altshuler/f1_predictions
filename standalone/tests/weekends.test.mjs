@@ -145,3 +145,25 @@ test("podium comparison goes forward and never infers ranks for missing drivers"
   assert.match(late, /Max Verstappen<\/span><b>P2 → P3/);
   assert.match(late, /Two races cannot establish a trend/);
 });
+
+test("weekend calendar limits sessions to the reviewed race and keeps practice schedule-only", () => {
+  for (const id of ids) {
+    const html = programme(2026, id);
+    if (id !== "austria" && id !== "italy") {
+      assert.match(html, /Session times unavailable/);
+      assert.doesNotMatch(html, /<time|Winner|Pole|href/);
+      continue;
+    }
+    const m = weekend(2026, id);
+    assert.equal(html.match(/<details name="session">/g).length, 5);
+    assert.equal(html.match(/Practice results unavailable/g).length, 3);
+    assert.deepEqual(
+      [...html.matchAll(/datetime="([^"]+)"/g)].map((match) => match[1]),
+      Object.values(m.starts),
+    );
+    assert.ok(html.includes(db.drivers[m.pole.driver]));
+    assert.ok(html.includes(db.drivers[m.podium[0]]));
+    assert.ok(html.includes(`#/f1/2026/${id}/race/results`));
+    assert.doesNotMatch(programme(2025, id), /<time|Winner|Pole|href/);
+  }
+});

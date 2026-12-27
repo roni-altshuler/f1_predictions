@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   archiveYear,
+  calendarFor,
   coverage,
   ids,
   pageFor,
@@ -90,6 +91,7 @@ test("every race view and watch link is scoped to its own archive year", () => {
   for (const id of races) {
     for (const year of years) {
       const watch = `#/f1/${year}/calendar/${id}`;
+      if (year === 2026) assert.equal(calendarFor(id), watch);
       assert.deepEqual(
         readRoute(watch),
         year === 2026
@@ -98,6 +100,20 @@ test("every race view and watch link is scoped to its own archive year", () => {
       );
       for (const view of raceViews) {
         const hash = `#/f1/${year}/${id}/race/${view}`;
+        const calendar = `${watch}/${view}`;
+        if (year === 2026) assert.equal(calendarFor(id, view), calendar);
+        assert.deepEqual(
+          readRoute(calendar),
+          year === 2026
+            ? {
+                kind: "section",
+                year,
+                section: "calendar",
+                selected: id,
+                returnView: view,
+              }
+            : unknown,
+        );
         if (year === 2026) assert.equal(pathFor(id, view), hash);
         assert.deepEqual(
           readRoute(hash),
@@ -113,6 +129,11 @@ test("malformed links stay unknown until the visitor chooses a valid destination
     "#/f1/2011/history",
     "#/f1/2027/calendar",
     "#/f1/2026/calendar/unknown",
+    "#/f1/2026/calendar/unknown/results",
+    "#/f1/2026/calendar/austria/sprint",
+    "#/f1/2026/calendar/austria/results/extra",
+    "#/f1/2026/calendar/austria/https://example.org",
+    "#/f1/2027/calendar/bahrain/pre-race",
     "#/f1/2026/16/race/pre-race",
     "#/f1/2026/italy/sprint/replay",
     "#/f1/2025/italy/race/results",

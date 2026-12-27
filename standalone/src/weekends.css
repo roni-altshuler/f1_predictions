@@ -151,7 +151,26 @@
     max-height: 126px;
   }
 }
+aside.watch-panel {
+  display: block;
+}
+.season-dates summary time {
+  float: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.weekend-links {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-bottom: 14px;
+}
 @media (max-width: 700px) {
+  .weekend-links .arrow {
+    font-size: 14px;
+    gap: 5px;
+  }
   #primary {
     grid-template-columns: repeat(2, 1fr);
   }
