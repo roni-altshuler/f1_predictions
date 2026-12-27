@@ -4,7 +4,7 @@
 
 Explore Grand Prix weekends, race results and circuit profiles in your browser.
 
-**[Open RaceIQ](https://f1-predictions-rust.vercel.app/)**
+**[Open RaceIQ](https://roni-altshuler.github.io/f1_predictions/)**
 
 The live site includes the Monza and Spielberg circuit explorer. This revision adds two 2026 race summaries. There is no live timing feed or verified winner forecast.
 
